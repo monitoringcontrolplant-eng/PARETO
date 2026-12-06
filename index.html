@@ -104,6 +104,11 @@
       transform: rotate(180deg);
       white-space: nowrap;
     }
+
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(1) saturate(4) hue-rotate(5deg);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -111,17 +116,20 @@
   <!-- TOP UTILITY BAR (Subtle Data Controls & View Tabs) -->
   <div class="bg-[#101010] border-b border-[#262626] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-ui">
     <div class="flex flex-wrap items-center gap-1.5">
-      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black">
+      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer">
         1. OVERVIEW (CLUSTER & MODEL)
       </button>
-      <button onclick="switchTab('component')" id="tab-component" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E]">
+      <button onclick="switchTab('component')" id="tab-component" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
         2. DRILLDOWN: COMPONENT
       </button>
-      <button onclick="switchTab('subcomponent')" id="tab-subcomponent" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E]">
+      <button onclick="switchTab('subcomponent')" id="tab-subcomponent" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
         3. DRILLDOWN: SUB-COMPONENT
       </button>
-      <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E]">
+      <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
         ALL PAGES (FULL VIEW)
+      </button>
+      <button onclick="switchTab('meeting')" id="tab-meeting" class="tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
+        <span>📊 5. MEETING DIREKSI (CUT-OFF)</span>
       </button>
     </div>
 
@@ -287,7 +295,7 @@
             <!-- PIT SLICER (KOLOM H) -->
             <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
               <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
-                <span>PIT <span class="opacity-75 font-semibold"></span></span>
+                <span>PIT <span class="opacity-75 font-semibold">(COL H)</span></span>
                 <button onclick="clearPitFilter()" title="Reset PIT (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
               <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[120px] overflow-y-auto">
@@ -298,7 +306,7 @@
             <!-- SECTION SLICER (KOLOM A) -->
             <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
               <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
-                <span>SECTION <span class="opacity-75 font-semibold"></span></span>
+                <span>SECTION <span class="opacity-75 font-semibold">(COL A)</span></span>
                 <button onclick="clearSectionFilter()" title="Reset SECTION (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
               <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[120px] overflow-y-auto">
@@ -310,7 +318,7 @@
           <!-- WEEK SLICER (KOLOM D) -->
           <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
             <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
-              <span>WEEK <span class="opacity-75 font-semibold"></span></span>
+              <span>WEEK <span class="opacity-75 font-semibold">(COL D)</span></span>
               <button onclick="clearWeekFilter()" title="Reset WEEK (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
             </div>
             <div id="week-slicer-list" class="p-1.5 grid grid-cols-3 gap-1 bg-[#202020]">
@@ -453,6 +461,181 @@
 
     </section>
 
+    <!-- ==================== VIEW 5: MEETING DIREKSI (CUT-OFF & HIGH PARETO UNIT) ==================== -->
+    <section id="section-meeting" class="hidden space-y-3">
+
+      <!-- EXECUTIVE CUT-OFF CONTROL BAR -->
+      <div class="panel-card border-2 border-[#F5B800]/60 overflow-hidden">
+        <div class="gold-header-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
+            <span>📋 BOARD OF DIRECTORS MEETING — EXECUTIVE PARETO & CUT-OFF MONITOR</span>
+          </div>
+          <div id="meeting-cutoff-summary-tag" class="text-xs font-ui font-bold bg-black/85 text-[#F5B800] px-2.5 py-0.5 rounded">
+            Periode Aktif: Semua Tanggal
+          </div>
+        </div>
+
+        <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end font-ui text-xs bg-[#151515]">
+          <!-- Start Date -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">DARI TANGGAL (START)</label>
+            <input type="date" id="meeting-start-date" onchange="renderMeetingView()"
+                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
+          </div>
+
+          <!-- Cut-Off Date -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold text-[#F5B800] mb-1">SAMPAI CUT-OFF DATE</label>
+            <input type="date" id="meeting-cutoff-date" onchange="renderMeetingView()"
+                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border-2 border-[#F5B800] text-white font-semibold outline-none" />
+          </div>
+
+          <!-- Cluster Filter -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">CLUSTER (COL B)</label>
+            <select id="meeting-cluster-select" onchange="renderMeetingView()"
+                    class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+              <option value="ALL">ALL CLUSTER</option>
+            </select>
+          </div>
+
+          <!-- Section Filter -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">SECTION (COL A)</label>
+            <select id="meeting-section-select" onchange="renderMeetingView()"
+                    class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+              <option value="ALL">ALL SECTION</option>
+            </select>
+          </div>
+
+          <!-- PIT Filter -->
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">PIT (COL H)</label>
+            <select id="meeting-pit-select" onchange="renderMeetingView()"
+                    class="w-full px-2 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+              <option value="ALL">ALL</option>
+            </select>
+          </div>
+
+          <!-- Search Unit / Model -->
+          <div class="lg:col-span-2">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">CARI UNIT / MODEL</label>
+            <input type="text" id="meeting-unit-search" oninput="renderMeetingView()" placeholder="Contoh: HT811 / CMT 106..."
+                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
+          </div>
+
+          <!-- Reset Button -->
+          <div class="lg:col-span-1 flex gap-1">
+            <button onclick="resetMeetingFilters()" title="Reset Filter Meeting"
+                    class="w-full py-1.5 px-2 rounded bg-[#2A2A2A] hover:bg-[#3A3A3A] text-[#F5B800] border border-[#F5B800]/50 font-bold transition cursor-pointer">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXECUTIVE KPI STRIP -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="panel-card border-l-4 border-l-[#F5B800] p-3">
+          <div class="text-xs font-bold text-gray-400 tracking-wider">TOTAL CASE (S/D CUT-OFF)</div>
+          <div id="mtg-kpi-freq" class="text-2xl sm:text-3xl font-extrabold text-[#F5B800] mt-0.5">0 CASE</div>
+          <div id="mtg-kpi-sub-freq" class="text-[11px] font-ui text-gray-400 mt-0.5">Menunggu data...</div>
+        </div>
+
+        <div class="panel-card border-l-4 border-l-[#E87424] p-3">
+          <div class="text-xs font-bold text-gray-400 tracking-wider">TOTAL DURATION (S/D CUT-OFF)</div>
+          <div id="mtg-kpi-dur" class="text-2xl sm:text-3xl font-extrabold text-orange-400 mt-0.5">0 HOUR</div>
+          <div id="mtg-kpi-mttr" class="text-[11px] font-ui text-gray-400 mt-0.5">Rata-rata MTTR: 0 Jam/Case</div>
+        </div>
+
+        <div class="panel-card border-l-4 border-l-[#3B73D9] p-3">
+          <div class="text-xs font-bold text-gray-400 tracking-wider">CLUSTER / SECTION PARETO #1</div>
+          <div id="mtg-kpi-top-cluster" class="text-lg sm:text-xl font-extrabold text-blue-300 truncate mt-1">-</div>
+          <div id="mtg-kpi-top-cluster-stat" class="text-[11px] font-ui text-gray-400 mt-0.5">-</div>
+        </div>
+
+        <div class="panel-card border-l-4 border-l-red-500 p-3">
+          <div class="text-xs font-bold text-gray-400 tracking-wider">UNIT PARETO TERTINGGI (#1)</div>
+          <div id="mtg-kpi-top-unit" class="text-lg sm:text-xl font-extrabold text-red-400 truncate mt-1">-</div>
+          <div id="mtg-kpi-top-unit-stat" class="text-[11px] font-ui text-gray-400 mt-0.5">-</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW: CLUSTER/SECTION RANKING & TOP 10 UNIT HIGH PARETO -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-3">
+        
+        <!-- LEFT 5 COLS: PARETO CLUSTER / SECTION BREAKDOWN -->
+        <div class="xl:col-span-5 panel-card p-3 flex flex-col">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
+            <h3 class="text-base sm:text-lg font-extrabold tracking-wider text-[#F5B800]">
+              PARETO CLUSTER & SECTION (S/D CUT-OFF)
+            </h3>
+            <span class="text-[11px] font-ui text-gray-400">Klik baris untuk filter</span>
+          </div>
+          <div id="mtg-cluster-pareto-list" class="space-y-2 flex-1 overflow-y-auto max-h-[340px] pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- RIGHT 7 COLS: TOP 10 HIGH PARETO UNITS (BY DURATION & FREQUENCY) -->
+        <div class="xl:col-span-7 panel-card p-3 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2 mb-2">
+            <h3 class="text-base sm:text-lg font-extrabold tracking-wider text-white">
+              TOP 10 UNIT PARETO TERTINGGI (CODE NUMBER & MODEL)
+            </h3>
+            <div class="flex items-center gap-1 font-ui text-[11px]">
+              <button onclick="setMeetingSort('dur')" id="mtg-sort-dur" class="px-2.5 py-0.5 rounded font-bold bg-[#F5B800] text-black cursor-pointer">
+                Urut Duration (Hour)
+              </button>
+              <button onclick="setMeetingSort('freq')" id="mtg-sort-freq" class="px-2.5 py-0.5 rounded font-bold bg-[#252525] text-gray-300 cursor-pointer">
+                Urut Frequency (Case)
+              </button>
+            </div>
+          </div>
+          <div id="mtg-top-units-chart" class="space-y-2 flex-1 overflow-y-auto max-h-[340px] pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- EXECUTIVE TABLE: DAFTAR UNIT HIGH PARETO & TEMUAN KOMPONEN -->
+      <div class="panel-card overflow-hidden">
+        <div class="gold-header-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm sm:text-base font-extrabold tracking-wider">
+            DETAIL UNIT PARETO TINGGI — SIAP PRESENTASI DIREKSI
+          </span>
+          <span id="mtg-table-count" class="text-xs font-ui font-bold text-black">
+            Menampilkan 0 unit
+          </span>
+        </div>
+
+        <div class="overflow-x-auto max-h-[420px]">
+          <table class="w-full text-left border-collapse font-ui text-xs">
+            <thead class="bg-[#111111] text-[#F5B800] sticky top-0 z-10 border-b border-gray-700">
+              <tr>
+                <th class="py-2.5 px-3 font-bold">RANK</th>
+                <th class="py-2.5 px-3 font-bold">CODE NUMBER</th>
+                <th class="py-2.5 px-3 font-bold">MODEL UNIT</th>
+                <th class="py-2.5 px-3 font-bold">CLUSTER</th>
+                <th class="py-2.5 px-3 font-bold">SECTION</th>
+                <th class="py-2.5 px-3 font-bold">PIT</th>
+                <th class="py-2.5 px-3 font-bold text-right">FREQ (CASE)</th>
+                <th class="py-2.5 px-3 font-bold text-right">DURATION (HOUR)</th>
+                <th class="py-2.5 px-3 font-bold text-right">KONTRIBUSI</th>
+                <th class="py-2.5 px-3 font-bold">KOMPARTMEN DOMINAN</th>
+                <th class="py-2.5 px-3 font-bold">PROBLEM / DETAIL JOB TERAKHIR</th>
+              </tr>
+            </thead>
+            <tbody id="mtg-units-tbody" class="divide-y divide-gray-800 text-gray-200 bg-[#171717]">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
   </main>
 
   <!-- FLOATING INTERACTIVE TOOLTIP -->
@@ -489,9 +672,11 @@
             <div><span class="text-amber-400 font-bold">Kolom G:</span> TAHUN <span class="text-gray-400">(2024–2026)</span></div>
             <div><span class="text-amber-400 font-bold">Kolom H:</span> PIT <span class="text-gray-400">(BLP, STK...)</span></div>
             <div><span class="text-amber-400 font-bold">Kolom I:</span> MODEL UNIT <span class="text-gray-400">(CMT 106...)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom J:</span> CODE NUMBER <span class="text-gray-400">(Unit ID)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom P / Q:</span> DATE PPU / START BD</div>
             <div><span class="text-amber-400 font-bold">Kolom W:</span> KOMPARTMEN <span class="text-gray-400">(Component)</span></div>
             <div><span class="text-amber-400 font-bold">Kolom X:</span> SUB KOMPONEN</div>
-            <div class="col-span-2 sm:col-span-3"><span class="text-amber-400 font-bold">Kolom AA:</span> DURASI <span class="text-gray-400">(Otomatis konversi format HH:MM:SS seperti 171:38:00 menjadi jam)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom AA:</span> DURASI <span class="text-gray-400">(HH:MM:SS → Jam)</span></div>
           </div>
         </div>
 
@@ -615,6 +800,7 @@
       selectedSections: [], // Empty = ALL (Kolom A)
       activeTab: 'overview',
       selectedComponent: null,
+      meetingSort: 'dur',   // 'dur' | 'freq'
       records: [],
       sheetSync: {
         url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv',
@@ -757,6 +943,39 @@
       return fallbackIdx;
     }
 
+    function parseRecordDateISO(rawDate, fallbackYear, fallbackMonth) {
+      const s = String(rawDate || '').trim();
+      if (s) {
+        // YYYY-MM-DD or YYYY/MM/DD
+        const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+        if (ymd) {
+          return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
+        }
+        // DD-MM-YYYY or DD/MM/YYYY
+        const dmyNum = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})/);
+        if (dmyNum) {
+          const yr = dmyNum[3].length === 2 ? `20${dmyNum[3]}` : dmyNum[3];
+          return `${yr}-${dmyNum[2].padStart(2, '0')}-${dmyNum[1].padStart(2, '0')}`;
+        }
+        // DD-MMM-YY or DD-MMM-YYYY (e.g., 18-Nov-26)
+        const dmyText = s.match(/^(\d{1,2})[-/\s]([A-Za-z]+)[-/\s](\d{2,4})/);
+        if (dmyText) {
+          const moCode = MONTH_NAME_MAP[dmyText[2].toUpperCase()] || MONTH_NAME_MAP[dmyText[2].toUpperCase().slice(0, 3)];
+          const moIdx = MONTHS.indexOf(moCode);
+          if (moIdx !== -1) {
+            const yr = dmyText[3].length === 2 ? `20${dmyText[3]}` : dmyText[3];
+            return `${yr}-${String(moIdx + 1).padStart(2, '0')}-${dmyText[1].padStart(2, '0')}`;
+          }
+        }
+      }
+      // Fallback from Year & Month if date column is empty
+      const mIdx = MONTHS.indexOf(fallbackMonth);
+      if (fallbackYear && mIdx !== -1) {
+        return `${fallbackYear}-${String(mIdx + 1).padStart(2, '0')}-01`;
+      }
+      return '';
+    }
+
     function ingestCSVText(text, sourceLabel = 'Google Sheets') {
       const rawText = String(text || '').replace(/^\uFEFF/, '');
       const firstLine = rawText.split(/\r?\n/)[0] || '';
@@ -781,7 +1000,6 @@
         headerCols.includes('MODEL UNIT') ||
         headerCols.includes('SUB KOMPONEN');
 
-      // Kolom D (index 3) untuk WEEK sesuai struktur CSV Sheet1
       const idxMap = {
         section: findHeaderIndex(headerCols, ['SECTION'], 0),
         cluster: findHeaderIndex(headerCols, ['CLUSTER'], 1),
@@ -791,8 +1009,14 @@
         tahun: findHeaderIndex(headerCols, ['TAHUN', 'YEAR'], 6),
         pit: findHeaderIndex(headerCols, ['PIT'], 7),
         model: findHeaderIndex(headerCols, ['MODEL UNIT', 'MODEL'], 8),
+        codeNumber: findHeaderIndex(headerCols, ['CODE NUMBER', 'UNIT', 'UNIT CODE', 'NO UNIT', 'CN'], 9),
+        detailJob: findHeaderIndex(headerCols, ['DETAIL JOB', 'PPU'], 14),
+        datePpu: findHeaderIndex(headerCols, ['DATE PPU', 'TANGGAL'], 15),
+        startBd: findHeaderIndex(headerCols, ['START BREAKDOWN', 'DATE START PROGRES'], 16),
+        dateStart: findHeaderIndex(headerCols, ['DATE START PROGRES', 'START BREAKDOWN'], 17),
         comp: findHeaderIndex(headerCols, ['KOMPARTMEN', 'COMPONENT', 'KOMPONEN'], 22),
         sub: findHeaderIndex(headerCols, ['SUB KOMPONEN', 'SUBCOMPONENT', 'SUB COMPONENT'], 23),
+        problem: findHeaderIndex(headerCols, ['PROBLEM', 'DETAIL JOB'], 24),
         durasi: findHeaderIndex(headerCols, ['DURASI', 'DURATION', 'TOTAL DURASI', 'BD DURATION'], 26)
       };
 
@@ -811,34 +1035,46 @@
           const wkVal = normalizeWeek(cols[idxMap.week]);
           const secVal = (cols[idxMap.section] || '').toUpperCase().trim();
           const pitVal = (cols[idxMap.pit] || '').toUpperCase().trim();
+          const codeVal = (cols[idxMap.codeNumber] || modelVal || 'UNKNOWN').toUpperCase().trim();
           const compVal = (cols[idxMap.comp] || 'OTHERS').toUpperCase().trim();
           const subVal = (cols[idxMap.sub] || compVal).toUpperCase().trim();
+          const probVal = (cols[idxMap.problem] || cols[idxMap.detailJob] || '-').trim();
+          const rawDateVal = cols[idxMap.startBd] || cols[idxMap.dateStart] || cols[idxMap.datePpu] || '';
+          const dateISO = parseRecordDateISO(rawDateVal, yrVal, moVal);
           const durHours = parseDurationToHours(cols[idxMap.durasi]);
 
           parsed.push({
             Year: yrVal,
             Month: moVal,
             Week: wkVal,
+            DateISO: dateISO,
             Pit: pitVal,
             Section: secVal,
             Cluster: clusterVal || 'UNCLASSIFIED',
             Model: modelVal || 'UNKNOWN',
+            CodeNumber: codeVal,
             Component: compVal,
             SubComponent: subVal,
+            Problem: probVal,
             Frequency_Case: 1,
             Duration_Hour: durHours
           });
         } else {
+          const yrVal = String(cols[0] || '2026').trim();
+          const moVal = normalizeMonth(cols[1], cols[1]);
           parsed.push({
-            Year: String(cols[0] || '2026').trim(),
-            Month: normalizeMonth(cols[1], cols[1]),
+            Year: yrVal,
+            Month: moVal,
             Week: normalizeWeek(cols[2]),
+            DateISO: parseRecordDateISO('', yrVal, moVal),
             Pit: 'BLP',
             Section: 'WHEEL',
             Cluster: (cols[3] || '').toUpperCase().trim(),
             Model: (cols[4] || '').toUpperCase().trim(),
+            CodeNumber: (cols[4] || 'UNKNOWN').toUpperCase().trim(),
             Component: (cols[5] || '').toUpperCase().trim(),
             SubComponent: (cols[6] || '').toUpperCase().trim(),
+            Problem: '-',
             Frequency_Case: parseFloat(cols[7]) || 1,
             Duration_Hour: parseDurationToHours(cols[8])
           });
@@ -864,6 +1100,8 @@
       state.selectedSections = [];
       state.selectedComponent = null;
       state.sheetSync.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      initMeetingControlsFromData();
 
       const statusEl = document.getElementById('upload-status-msg');
       statusEl.className = 'text-xs text-emerald-400 font-medium';
@@ -953,6 +1191,7 @@
 
     function restoreDefaultDataset() {
       state.records = buildBaselineRecords();
+      initMeetingControlsFromData();
       resetFilters();
       const statusEl = document.getElementById('upload-status-msg');
       statusEl.className = 'text-xs text-emerald-400 font-medium';
@@ -975,7 +1214,6 @@
       return 'NOV';
     }
 
-    // Normalisasi Week dari Kolom D tanpa memaksa nilai kosong menjadi WEEK 1
     function normalizeWeek(weekRaw) {
       const s = String(weekRaw || '').toUpperCase().replace(/\s+/g, ' ').trim();
       if (!s || INVALID_FILTER_VALUES.includes(s)) return '';
@@ -1022,27 +1260,27 @@
 
     function buildBaselineRecords() {
       const clusters = [
-        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], weight: 1.35, section: 'WHEEL', pit: 'BLP' },
-        { name: 'MINING - HAULING CO', models: ['DFH3310A12', 'DFH3250A02', 'CMT 96'], weight: 1.05, section: 'DT', pit: 'BLP' },
-        { name: 'MINING - RIPPING & DOZING', models: ['D85E-SS-2', 'D375A-6R', 'SD34-C3 XL'], weight: 0.9, section: 'A2B', pit: 'STK' },
-        { name: 'MINING - LOADING OB', models: ['XE1250', 'XE2000', 'PC1250SP-8R'], weight: 0.82, section: 'A2B', pit: 'STK' },
-        { name: 'MINING - OTHERS', models: ['E6210F', '2638 APZ LT', 'ACTROS 3035 K LT'], weight: 0.72, section: 'SUPPORT', pit: 'BLP' },
-        { name: 'MINING - ROAD MAINTENANCE', models: ['GR3005T', 'GD825A-2', 'RS8200H'], weight: 0.65, section: 'A2B', pit: 'STK' }
+        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], units: ['HT81101', 'HT81104', 'HT81112', 'HT81120', 'HT81205'], weight: 1.35, section: 'WHEEL', pit: 'BLP' },
+        { name: 'MINING - HAULING CO', models: ['DFH3310A12', 'DFH3250A02', 'CMT 96'], units: ['DT3301', 'DT3308', 'DT3214', 'DT9602'], weight: 1.05, section: 'DT', pit: 'BLP' },
+        { name: 'MINING - RIPPING & DOZING', models: ['D85E-SS-2', 'D375A-6R', 'SD34-C3 XL'], units: ['DZ8503', 'DZ3751', 'DZ3407'], weight: 0.9, section: 'A2B', pit: 'STK' },
+        { name: 'MINING - LOADING OB', models: ['XE1250', 'XE2000', 'PC1250SP-8R'], units: ['EX1252', 'EX2001', 'EX1258'], weight: 0.82, section: 'A2B', pit: 'STK' },
+        { name: 'MINING - OTHERS', models: ['E6210F', '2638 APZ LT', 'ACTROS 3035 K LT'], units: ['SP6201', 'WT2638', 'LT3035'], weight: 0.72, section: 'SUPPORT', pit: 'BLP' },
+        { name: 'MINING - ROAD MAINTENANCE', models: ['GR3005T', 'GD825A-2', 'RS8200H'], units: ['MG3002', 'MG8254', 'CP8201'], weight: 0.65, section: 'A2B', pit: 'STK' }
       ];
 
       const components = [
-        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], baseFreq: 24, baseDur: 165 },
-        { comp: 'ELECTRICAL', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], baseFreq: 20, baseDur: 110 },
-        { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], baseFreq: 18, baseDur: 85 },
-        { comp: 'BRAKE', subs: ['SLACK ADJUSTER & FITTING PARTS', 'BRAKE VALVE & AIR PIPING', 'LINING ASSY'], baseFreq: 11, baseDur: 78 },
-        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], baseFreq: 9, baseDur: 92 },
-        { comp: 'SUSPENSION', subs: ['TORQUE ROD & CROSS ROD', 'SPRING & SHOCK ABSORBER', 'BUSHING'], baseFreq: 8, baseDur: 74 },
-        { comp: 'CABIN & CHASSIS', subs: ['CAB BASE', 'DOOR & LATCH', 'MIRROR ASSY'], baseFreq: 7, baseDur: 55 },
-        { comp: 'ATTACHMENT & WORK EQUIPMENT', subs: ['TOOTH BUCKET', 'BOOM & ARM', 'CYLINDER HYDRAULIC'], baseFreq: 7, baseDur: 88 },
-        { comp: 'HYDRAULIC', subs: ['HOSE PIPING & FILTER', 'HYD TANK', 'HYD PUMP'], baseFreq: 8, baseDur: 95 },
-        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], baseFreq: 7, baseDur: 118 },
-        { comp: 'STEERING', subs: ['STEERING CASE & COVER', 'STEERING LINKAGE', 'VALVES & PIPING'], baseFreq: 5, baseDur: 48 },
-        { comp: 'ACCIDENT', subs: ['BODY & BUMPER', 'GLASS & FRAME', 'SAFETY GUARD'], baseFreq: 2, baseDur: 36 }
+        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], prob: 'Low power & fuel pressure drop', baseFreq: 24, baseDur: 165 },
+        { comp: 'ELECTRICAL', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], prob: 'Short circuit harness & sensor fault', baseFreq: 20, baseDur: 110 },
+        { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], prob: 'AC compressor tidak dingin / lampu kerja mati', baseFreq: 18, baseDur: 85 },
+        { comp: 'BRAKE', subs: ['SLACK ADJUSTER & FITTING PARTS', 'BRAKE VALVE & AIR PIPING', 'LINING ASSY'], prob: 'Air pressure leak pada brake valve', baseFreq: 11, baseDur: 78 },
+        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], prob: 'Tyre cut & replace rim fitting', baseFreq: 9, baseDur: 92 },
+        { comp: 'SUSPENSION', subs: ['TORQUE ROD & CROSS ROD', 'SPRING & SHOCK ABSORBER', 'BUSHING'], prob: 'Torque rod bushing aus / patah', baseFreq: 8, baseDur: 74 },
+        { comp: 'CABIN & CHASSIS', subs: ['CAB BASE', 'DOOR & LATCH', 'MIRROR ASSY'], prob: 'Door lock & mounting cabin kendor', baseFreq: 7, baseDur: 55 },
+        { comp: 'ATTACHMENT & WORK EQUIPMENT', subs: ['TOOTH BUCKET', 'BOOM & ARM', 'CYLINDER HYDRAULIC'], prob: 'Seal cylinder boom bocor', baseFreq: 7, baseDur: 88 },
+        { comp: 'HYDRAULIC', subs: ['HOSE PIPING & FILTER', 'HYD TANK', 'HYD PUMP'], prob: 'Hose main pump burst', baseFreq: 8, baseDur: 95 },
+        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], prob: 'Transmission overheat / slip gear', baseFreq: 7, baseDur: 118 },
+        { comp: 'STEERING', subs: ['STEERING CASE & COVER', 'STEERING LINKAGE', 'VALVES & PIPING'], prob: 'Steering cylinder & orbitrol leak', baseFreq: 5, baseDur: 48 },
+        { comp: 'ACCIDENT', subs: ['BODY & BUMPER', 'GLASS & FRAME', 'SAFETY GUARD'], prob: 'Minor incident bumper & handrail', baseFreq: 2, baseDur: 36 }
       ];
 
       const weeks = ['WEEK 1', 'WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
@@ -1060,17 +1298,23 @@
               const sub = cmp.subs[(compIdx + mIdx + wIdx) % cmp.subs.length];
               const pit = (cIdx + wIdx) % 3 === 0 ? 'STK' : cl.pit;
               const sec = (mIdx === 2 && cIdx === 0) ? 'TYRE' : cl.section;
+              const unitCode = cl.units[(mIdx + compIdx + wIdx) % cl.units.length];
+              const dayNum = Math.min(28, wIdx * 6 + ((compIdx % 5) + 1));
+              const dateISO = `2026-11-${String(dayNum).padStart(2, '0')}`;
 
               records.push({
                 Year: '2026',
                 Month: 'NOV',
                 Week: wk,
+                DateISO: dateISO,
                 Pit: pit,
                 Section: sec,
                 Cluster: cl.name,
                 Model: mod,
+                CodeNumber: unitCode,
                 Component: cmp.comp,
                 SubComponent: sub,
+                Problem: cmp.prob,
                 Frequency_Case: freq,
                 Duration_Hour: dur
               });
@@ -1080,10 +1324,10 @@
       });
 
       const extraSlices = [
-        { Year: '2026', Month: 'OKT', mult: 0.92 },
-        { Year: '2026', Month: 'JAN', mult: 0.78 },
-        { Year: '2025', Month: 'NOV', mult: 0.88 },
-        { Year: '2024', Month: 'NOV', mult: 0.74 }
+        { Year: '2026', Month: 'OKT', DateISO: '2026-10-20', mult: 0.92 },
+        { Year: '2026', Month: 'JAN', DateISO: '2026-01-18', mult: 0.78 },
+        { Year: '2025', Month: 'NOV', DateISO: '2025-11-22', mult: 0.88 },
+        { Year: '2024', Month: 'NOV', DateISO: '2024-11-15', mult: 0.74 }
       ];
 
       extraSlices.forEach((sl, sIdx) => {
@@ -1093,12 +1337,15 @@
               Year: sl.Year,
               Month: sl.Month,
               Week: weeks[(cIdx + sIdx) % weeks.length],
+              DateISO: sl.DateISO,
               Pit: cIdx % 2 === 0 ? 'BLP' : 'STK',
               Section: cl.section,
               Cluster: cl.name,
               Model: cl.models[0],
+              CodeNumber: cl.units[0],
               Component: cmp.comp,
               SubComponent: cmp.subs[0],
+              Problem: cmp.prob,
               Frequency_Case: Math.max(2, Math.round(14 * sl.mult * (1 - compIdx * 0.1))),
               Duration_Hour: Number((95 * sl.mult * (1 - compIdx * 0.08)).toFixed(1))
             });
@@ -1351,25 +1598,41 @@
     function switchTab(tab) {
       state.activeTab = tab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer';
+        if (btn.id === 'tab-meeting') {
+          btn.className = 'tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
+        } else {
+          btn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer';
+        }
       });
+
       const activeBtn = document.getElementById(`tab-${tab}`);
       if (activeBtn) {
-        activeBtn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer';
+        if (tab === 'meeting') {
+          activeBtn.className = 'tab-btn px-3 py-1 rounded font-extrabold bg-[#F5B800] text-black border border-[#F5B800] cursor-pointer flex items-center gap-1 shadow';
+        } else {
+          activeBtn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer';
+        }
       }
 
       const secOverview = document.getElementById('section-overview');
       const secComp = document.getElementById('section-component');
       const secSub = document.getElementById('section-subcomponent');
+      const secMeeting = document.getElementById('section-meeting');
 
       if (tab === 'all') {
         secOverview.classList.remove('hidden');
         secComp.classList.remove('hidden');
         secSub.classList.remove('hidden');
+        secMeeting.classList.add('hidden');
       } else {
         secOverview.classList.toggle('hidden', tab !== 'overview');
         secComp.classList.toggle('hidden', tab !== 'component');
         secSub.classList.toggle('hidden', tab !== 'subcomponent');
+        secMeeting.classList.toggle('hidden', tab !== 'meeting');
+      }
+
+      if (tab === 'meeting') {
+        renderMeetingView();
       }
     }
 
@@ -1382,7 +1645,282 @@
     }
 
     // =========================================================================
-    // 5. TOOLTIP & CHART RENDERERS
+    // 5. MEETING DIREKSI VIEW (CUT-OFF & HIGH PARETO UNIT)
+    // =========================================================================
+    function initMeetingControlsFromData() {
+      const validDates = state.records
+        .map(r => r.DateISO)
+        .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+        .sort();
+
+      const startEl = document.getElementById('meeting-start-date');
+      const cutoffEl = document.getElementById('meeting-cutoff-date');
+      if (validDates.length > 0 && startEl && cutoffEl) {
+        const latestDate = validDates[validDates.length - 1];
+        const firstOfMonth = `${latestDate.slice(0, 8)}01`;
+        startEl.value = firstOfMonth;
+        cutoffEl.value = latestDate;
+      }
+
+      const clusterSel = document.getElementById('meeting-cluster-select');
+      if (clusterSel) {
+        const clusters = Array.from(new Set(
+          state.records.map(r => (r.Cluster || '').trim()).filter(v => !INVALID_FILTER_VALUES.includes(v.toUpperCase()))
+        )).sort();
+        clusterSel.innerHTML = `<option value="ALL">ALL CLUSTER</option>` +
+          clusters.map(c => `<option value="${c}">${c}</option>`).join('');
+      }
+
+      const secSel = document.getElementById('meeting-section-select');
+      if (secSel) {
+        const sections = Array.from(new Set(
+          state.records.map(r => (r.Section || '').trim()).filter(v => !INVALID_FILTER_VALUES.includes(v.toUpperCase()))
+        )).sort();
+        secSel.innerHTML = `<option value="ALL">ALL SECTION</option>` +
+          sections.map(s => `<option value="${s}">${s}</option>`).join('');
+      }
+
+      const pitSel = document.getElementById('meeting-pit-select');
+      if (pitSel) {
+        const pits = Array.from(new Set(
+          state.records.map(r => (r.Pit || '').trim()).filter(v => !INVALID_FILTER_VALUES.includes(v.toUpperCase()))
+        )).sort();
+        pitSel.innerHTML = `<option value="ALL">ALL</option>` +
+          pits.map(p => `<option value="${p}">${p}</option>`).join('');
+      }
+    }
+
+    function setMeetingSort(mode) {
+      state.meetingSort = mode;
+      const btnDur = document.getElementById('mtg-sort-dur');
+      const btnFreq = document.getElementById('mtg-sort-freq');
+      if (btnDur && btnFreq) {
+        btnDur.className = mode === 'dur'
+          ? 'px-2.5 py-0.5 rounded font-bold bg-[#F5B800] text-black cursor-pointer'
+          : 'px-2.5 py-0.5 rounded font-bold bg-[#252525] text-gray-300 cursor-pointer';
+        btnFreq.className = mode === 'freq'
+          ? 'px-2.5 py-0.5 rounded font-bold bg-[#3B73D9] text-white cursor-pointer'
+          : 'px-2.5 py-0.5 rounded font-bold bg-[#252525] text-gray-300 cursor-pointer';
+      }
+      renderMeetingView();
+    }
+
+    function selectMeetingClusterQuick(clusterName) {
+      const clusterSel = document.getElementById('meeting-cluster-select');
+      if (!clusterSel) return;
+      clusterSel.value = clusterSel.value === clusterName ? 'ALL' : clusterName;
+      renderMeetingView();
+    }
+
+    function resetMeetingFilters() {
+      initMeetingControlsFromData();
+      const searchEl = document.getElementById('meeting-unit-search');
+      if (searchEl) searchEl.value = '';
+      renderMeetingView();
+    }
+
+    function renderMeetingView() {
+      const startDate = (document.getElementById('meeting-start-date')?.value || '').trim();
+      const cutoffDate = (document.getElementById('meeting-cutoff-date')?.value || '').trim();
+      const clusterFilter = document.getElementById('meeting-cluster-select')?.value || 'ALL';
+      const sectionFilter = document.getElementById('meeting-section-select')?.value || 'ALL';
+      const pitFilter = document.getElementById('meeting-pit-select')?.value || 'ALL';
+      const searchUnit = (document.getElementById('meeting-unit-search')?.value || '').toUpperCase().trim();
+
+      const filtered = state.records.filter(r => {
+        if (startDate && r.DateISO && r.DateISO < startDate) return false;
+        if (cutoffDate && r.DateISO && r.DateISO > cutoffDate) return false;
+        if (clusterFilter !== 'ALL' && r.Cluster !== clusterFilter) return false;
+        if (sectionFilter !== 'ALL' && r.Section !== sectionFilter) return false;
+        if (pitFilter !== 'ALL' && r.Pit !== pitFilter) return false;
+        if (searchUnit) {
+          const hay = `${r.CodeNumber || ''} ${r.Model || ''} ${r.Component || ''}`.toUpperCase();
+          if (!hay.includes(searchUnit)) return false;
+        }
+        return true;
+      });
+
+      const summaryTag = document.getElementById('meeting-cutoff-summary-tag');
+      if (summaryTag) {
+        const rangeTxt = (startDate || cutoffDate)
+          ? `${startDate || 'Awal'} s/d Cut-Off ${cutoffDate || 'Sekarang'}`
+          : 'Semua Tanggal';
+        summaryTag.textContent = `Cut-Off: ${rangeTxt} | ${clusterFilter} | ${sectionFilter}`;
+      }
+
+      // Totals
+      const totalFreq = filtered.reduce((s, r) => s + (r.Frequency_Case || 0), 0);
+      const totalDur = filtered.reduce((s, r) => s + (r.Duration_Hour || 0), 0);
+      const mttr = totalFreq > 0 ? (totalDur / totalFreq) : 0;
+
+      document.getElementById('mtg-kpi-freq').textContent = `${Math.round(totalFreq).toLocaleString('id-ID')} CASE`;
+      document.getElementById('mtg-kpi-sub-freq').textContent = `Dari ${filtered.length.toLocaleString('id-ID')} log breakdown tercatat`;
+      document.getElementById('mtg-kpi-dur').textContent = `${totalDur.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} HOUR`;
+      document.getElementById('mtg-kpi-mttr').textContent = `Rata-rata MTTR: ${mttr.toFixed(1)} Jam / Case`;
+
+      // Cluster & Section Aggregation
+      const clusterMap = {};
+      filtered.forEach(r => {
+        const key = r.Cluster || 'UNCLASSIFIED';
+        if (!clusterMap[key]) clusterMap[key] = { name: key, freq: 0, dur: 0, units: new Set() };
+        clusterMap[key].freq += r.Frequency_Case || 0;
+        clusterMap[key].dur += r.Duration_Hour || 0;
+        clusterMap[key].units.add(r.CodeNumber || r.Model);
+      });
+      const clusterList = Object.values(clusterMap).sort((a, b) =>
+        state.meetingSort === 'dur' ? (b.dur - a.dur) : (b.freq - a.freq)
+      );
+
+      if (clusterList.length > 0) {
+        const topCl = clusterList[0];
+        const sharePct = totalDur > 0 ? ((topCl.dur / totalDur) * 100).toFixed(1) : '0';
+        document.getElementById('mtg-kpi-top-cluster').textContent = topCl.name;
+        document.getElementById('mtg-kpi-top-cluster-stat').textContent =
+          `${Math.round(topCl.freq)} Case • ${topCl.dur.toFixed(1)} Hour (${sharePct}%)`;
+      } else {
+        document.getElementById('mtg-kpi-top-cluster').textContent = '-';
+        document.getElementById('mtg-kpi-top-cluster-stat').textContent = 'Tidak ada data pada rentang cut-off';
+      }
+
+      // Render Left Cluster Pareto List
+      const clusterListEl = document.getElementById('mtg-cluster-pareto-list');
+      const maxClVal = Math.max(1, ...clusterList.map(c => state.meetingSort === 'dur' ? c.dur : c.freq));
+      clusterListEl.innerHTML = clusterList.length === 0
+        ? `<div class="text-center text-gray-400 text-xs py-10 font-ui">Tidak ada data pada tanggal cut-off ini.</div>`
+        : clusterList.map((c, idx) => {
+            const val = state.meetingSort === 'dur' ? c.dur : c.freq;
+            const pct = Math.min(100, (val / maxClVal) * 100);
+            const share = (state.meetingSort === 'dur' ? totalDur : totalFreq) > 0
+              ? ((val / (state.meetingSort === 'dur' ? totalDur : totalFreq)) * 100).toFixed(1)
+              : '0.0';
+            const isSelected = clusterFilter === c.name;
+            return `
+              <div onclick="selectMeetingClusterQuick('${c.name.replace(/'/g, "\\'")}')"
+                   class="p-2 rounded border cursor-pointer transition font-ui ${isSelected ? 'bg-amber-950/50 border-[#F5B800]' : 'bg-[#121212] border-gray-800 hover:border-gray-600'}">
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                  <span class="text-gray-100 truncate pr-2">${idx + 1}. ${c.name}</span>
+                  <span class="text-[#F5B800] whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
+                  <div class="h-full ${state.meetingSort === 'dur' ? 'bar-orange-h' : 'bar-blue-h'}" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+                <div class="text-[10px] text-gray-400 mt-1">${c.units.size} unit terdampak</div>
+              </div>
+            `;
+          }).join('');
+
+      // Aggregate by Unit (CodeNumber + Model)
+      const unitMap = {};
+      filtered.forEach(r => {
+        const code = (r.CodeNumber || r.Model || 'UNKNOWN').trim();
+        const model = (r.Model || 'UNKNOWN').trim();
+        const uKey = `${code}||${model}`;
+        if (!unitMap[uKey]) {
+          unitMap[uKey] = {
+            code,
+            model,
+            cluster: r.Cluster || '-',
+            section: r.Section || '-',
+            pit: r.Pit || '-',
+            freq: 0,
+            dur: 0,
+            compMap: {},
+            latestDate: r.DateISO || '',
+            latestProblem: r.Problem || '-'
+          };
+        }
+        const u = unitMap[uKey];
+        u.freq += r.Frequency_Case || 0;
+        u.dur += r.Duration_Hour || 0;
+        const cmp = r.Component || 'OTHERS';
+        u.compMap[cmp] = (u.compMap[cmp] || 0) + (state.meetingSort === 'dur' ? (r.Duration_Hour || 0) : (r.Frequency_Case || 0));
+        if ((r.DateISO || '') >= u.latestDate && r.Problem && r.Problem !== '-') {
+          u.latestDate = r.DateISO;
+          u.latestProblem = r.Problem;
+        }
+      });
+
+      const unitList = Object.values(unitMap).sort((a, b) =>
+        state.meetingSort === 'dur' ? (b.dur - a.dur || b.freq - a.freq) : (b.freq - a.freq || b.dur - a.dur)
+      );
+
+      if (unitList.length > 0) {
+        const topU = unitList[0];
+        document.getElementById('mtg-kpi-top-unit').textContent = `${topU.code} (${topU.model})`;
+        document.getElementById('mtg-kpi-top-unit-stat').textContent =
+          `${topU.cluster} • ${topU.dur.toFixed(1)} Hour (${Math.round(topU.freq)} Case)`;
+      } else {
+        document.getElementById('mtg-kpi-top-unit').textContent = '-';
+        document.getElementById('mtg-kpi-top-unit-stat').textContent = '-';
+      }
+
+      // Render Right Top 10 Units Chart
+      const top10Units = unitList.slice(0, 10);
+      const maxUnitVal = Math.max(1, ...top10Units.map(u => state.meetingSort === 'dur' ? u.dur : u.freq));
+      const topUnitsChartEl = document.getElementById('mtg-top-units-chart');
+      topUnitsChartEl.innerHTML = top10Units.length === 0
+        ? `<div class="text-center text-gray-400 text-xs py-10 font-ui">Tidak ada unit pada filter ini.</div>`
+        : top10Units.map((u, idx) => {
+            const val = state.meetingSort === 'dur' ? u.dur : u.freq;
+            const pct = Math.min(100, (val / maxUnitVal) * 100);
+            const topComp = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            return `
+              <div class="p-2 rounded bg-[#121212] border border-gray-800 font-ui">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-xs mb-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded bg-[#F5B800] text-black font-extrabold text-[10px]">#${idx + 1}</span>
+                    <span class="font-extrabold text-white">${u.code}</span>
+                    <span class="text-gray-400">(${u.model})</span>
+                    <span class="text-[10px] px-1.5 py-0.2 bg-gray-800 text-amber-300 rounded">${u.section} • ${u.pit}</span>
+                  </div>
+                  <div class="font-bold text-xs ${state.meetingSort === 'dur' ? 'text-orange-300' : 'text-blue-300'}">
+                    ${u.dur.toFixed(1)} HOUR | ${Math.round(u.freq)} CASE
+                  </div>
+                </div>
+                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
+                  <div class="h-full ${state.meetingSort === 'dur' ? 'bar-orange-h' : 'bar-blue-h'}" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-gray-400 mt-1">
+                  <span>Cluster: <b class="text-gray-300">${u.cluster}</b></span>
+                  <span>Dominan: <b class="text-amber-400">${topComp}</b></span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      // Render Full Executive Table
+      document.getElementById('mtg-table-count').textContent = `Menampilkan ${Math.min(50, unitList.length)} dari ${unitList.length} unit`;
+      const tbody = document.getElementById('mtg-units-tbody');
+      tbody.innerHTML = unitList.length === 0
+        ? `<tr><td colspan="11" class="py-8 text-center text-gray-400">Tidak ada data unit untuk filter cut-off ini.</td></tr>`
+        : unitList.slice(0, 50).map((u, idx) => {
+            const topComp = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            const denom = state.meetingSort === 'dur' ? totalDur : totalFreq;
+            const numer = state.meetingSort === 'dur' ? u.dur : u.freq;
+            const share = denom > 0 ? ((numer / denom) * 100).toFixed(1) : '0.0';
+            const rankBadge = idx < 3
+              ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white font-extrabold">#${idx + 1}</span>`
+              : `<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 font-bold">#${idx + 1}</span>`;
+            return `
+              <tr class="hover:bg-white/5 transition">
+                <td class="py-2 px-3">${rankBadge}</td>
+                <td class="py-2 px-3 font-extrabold text-[#F5B800] whitespace-nowrap">${u.code}</td>
+                <td class="py-2 px-3 font-semibold text-white whitespace-nowrap">${u.model}</td>
+                <td class="py-2 px-3 text-gray-300 whitespace-nowrap">${u.cluster}</td>
+                <td class="py-2 px-3 text-gray-300 whitespace-nowrap">${u.section}</td>
+                <td class="py-2 px-3 text-gray-300 whitespace-nowrap">${u.pit}</td>
+                <td class="py-2 px-3 text-right font-bold text-blue-300 whitespace-nowrap">${Math.round(u.freq)}</td>
+                <td class="py-2 px-3 text-right font-bold text-orange-300 whitespace-nowrap">${u.dur.toFixed(1)}</td>
+                <td class="py-2 px-3 text-right font-bold text-amber-400 whitespace-nowrap">${share}%</td>
+                <td class="py-2 px-3 font-semibold text-gray-200 whitespace-nowrap">${topComp}</td>
+                <td class="py-2 px-3 text-gray-300 max-w-xs truncate" title="${u.latestProblem}">${u.latestProblem}</td>
+              </tr>
+            `;
+          }).join('');
+    }
+
+    // =========================================================================
+    // 6. TOOLTIP & CHART RENDERERS
     // =========================================================================
     function showTooltip(evt, title, rows) {
       const tt = document.getElementById('chart-tooltip');
@@ -1673,6 +2211,10 @@
 
       renderGroupedBarChart('chart-subcomponent-freq', filtered, 'freq', 'CASE', 'bar-blue-v', 'subcomponent');
       renderGroupedBarChart('chart-subcomponent-dur', filtered, 'dur', 'HOUR', 'bar-orange-v', 'subcomponent');
+
+      if (state.activeTab === 'meeting') {
+        renderMeetingView();
+      }
     }
 
     // =========================================================================
@@ -1682,6 +2224,7 @@
       state.records = buildBaselineRecords();
       loadSyncSettings();
       setupAutoRefreshTimer();
+      initMeetingControlsFromData();
       updateDashboard();
       if (state.sheetSync.autoOnLoad) {
         syncFromGoogleSheet(false);
