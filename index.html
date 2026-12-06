@@ -286,22 +286,22 @@
           <div class="grid grid-cols-2 gap-1.5">
             <!-- PIT SLICER (KOLOM H) -->
             <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
-              <div class="gold-header-bar px-2 py-0.5 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
+              <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
                 <span>PIT <span class="opacity-75 font-semibold">(COL H)</span></span>
                 <button onclick="clearPitFilter()" title="Reset PIT (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
-              <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1 bg-[#202020] max-h-[115px] overflow-y-auto">
+              <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[155px] overflow-y-auto">
                 <!-- Populated by JS -->
               </div>
             </div>
 
             <!-- SECTION SLICER (KOLOM A) -->
             <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
-              <div class="gold-header-bar px-2 py-0.5 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
+              <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
                 <span>SECTION <span class="opacity-75 font-semibold">(COL A)</span></span>
                 <button onclick="clearSectionFilter()" title="Reset SECTION (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
-              <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1 bg-[#202020] max-h-[115px] overflow-y-auto">
+              <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[155px] overflow-y-auto">
                 <!-- Populated by JS -->
               </div>
             </div>
@@ -1221,18 +1221,24 @@
         return `<button onclick="selectMonth('${mo}')" class="slicer-btn py-1 text-xs font-bold text-center cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${mo}</button>`;
       }).join('');
 
-      const uniquePits = Array.from(new Set(state.records.map(r => r.Pit).filter(Boolean))).sort();
+      const invalidValues = ['', '-', '#N/A', 'N/A', 'NULL', 'ALL'];
+
+      const uniquePits = Array.from(new Set(
+        state.records.map(r => (r.Pit || '').trim()).filter(v => !invalidValues.includes(v.toUpperCase()))
+      )).sort();
       const pitContainer = document.getElementById('pit-slicer-list');
       pitContainer.innerHTML = uniquePits.map(pit => {
         const active = state.selectedPits.includes(pit);
-        return `<button onclick="togglePit('${pit.replace(/'/g, "\\'")}')" class="slicer-btn px-1.5 py-0.5 text-[11px] font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${pit}</button>`;
+        return `<button onclick="togglePit('${pit.replace(/'/g, "\\'")}')" title="${pit}" class="slicer-btn shrink-0 px-2 py-1.5 text-[11px] leading-tight font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${pit}</button>`;
       }).join('');
 
-      const uniqueSections = Array.from(new Set(state.records.map(r => r.Section).filter(Boolean))).sort();
+      const uniqueSections = Array.from(new Set(
+        state.records.map(r => (r.Section || '').trim()).filter(v => !invalidValues.includes(v.toUpperCase()))
+      )).sort();
       const secContainer = document.getElementById('section-slicer-list');
       secContainer.innerHTML = uniqueSections.map(sec => {
         const active = state.selectedSections.includes(sec);
-        return `<button onclick="toggleSection('${sec.replace(/'/g, "\\'")}')" class="slicer-btn px-1.5 py-0.5 text-[11px] font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${sec}</button>`;
+        return `<button onclick="toggleSection('${sec.replace(/'/g, "\\'")}')" title="${sec}" class="slicer-btn shrink-0 px-2 py-1.5 text-[11px] leading-tight font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${sec}</button>`;
       }).join('');
 
       // Period buttons styling
