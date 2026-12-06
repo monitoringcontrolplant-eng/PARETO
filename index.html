@@ -254,7 +254,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
         
         <!-- LEFT SIDEBAR (2 cols on xl, 3 on lg) -->
-        <div class="lg:col-span-3 xl:col-span-2 flex flex-col justify-between gap-2.5">
+        <div class="lg:col-span-3 xl:col-span-2 flex flex-col justify-between gap-2">
           
           <!-- YEAR & MONTH SLICER BOX -->
           <div class="bg-[#181818] border border-[#333333] shadow-lg">
@@ -290,7 +290,7 @@
                 <span>PIT <span class="opacity-75 font-semibold">(COL H)</span></span>
                 <button onclick="clearPitFilter()" title="Reset PIT (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
-              <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[155px] overflow-y-auto">
+              <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[120px] overflow-y-auto">
                 <!-- Populated by JS -->
               </div>
             </div>
@@ -301,9 +301,20 @@
                 <span>SECTION <span class="opacity-75 font-semibold">(COL A)</span></span>
                 <button onclick="clearSectionFilter()" title="Reset SECTION (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
-              <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[155px] overflow-y-auto">
+              <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1.5 bg-[#202020] max-h-[120px] overflow-y-auto">
                 <!-- Populated by JS -->
               </div>
+            </div>
+          </div>
+
+          <!-- WEEK SLICER (KOLOM D) -->
+          <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
+            <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
+              <span>WEEK <span class="opacity-75 font-semibold">(COL D)</span></span>
+              <button onclick="clearWeekFilter()" title="Reset WEEK (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
+            </div>
+            <div id="week-slicer-list" class="p-1.5 grid grid-cols-3 gap-1 bg-[#202020]">
+              <!-- Populated by JS -->
             </div>
           </div>
 
@@ -312,7 +323,7 @@
             <div class="bg-[#111111] text-white text-center py-1 text-xs sm:text-sm font-bold tracking-wider border-b border-[#2B2B2B]">
               TOTAL FREQUENCY BUS
             </div>
-            <div class="gold-header-bar py-3 px-2 text-center">
+            <div class="gold-header-bar py-2.5 px-2 text-center">
               <div id="kpi-frequency" class="text-2xl sm:text-3xl font-extrabold text-[#080808] tracking-wide">
                 2074 CASE
               </div>
@@ -324,7 +335,7 @@
             <div class="bg-[#111111] text-white text-center py-1 text-xs sm:text-sm font-bold tracking-wider border-b border-[#2B2B2B]">
               TOTAL DURATION BUS
             </div>
-            <div class="gold-header-bar py-3 px-2 text-center">
+            <div class="gold-header-bar py-2.5 px-2 text-center">
               <div id="kpi-duration" class="text-2xl sm:text-3xl font-extrabold text-[#080808] tracking-wide">
                 14304 HOUR
               </div>
@@ -555,6 +566,7 @@
     // =========================================================================
     const YEARS = ['2024', '2025', '2026'];
     const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+    const INVALID_FILTER_VALUES = ['', '-', '#N/A', 'N/A', 'NULL', 'ALL', 'NONE', 'UNSPECIFIED'];
 
     const MONTH_NAME_MAP = {
       '1': 'JAN', '01': 'JAN', 'JAN': 'JAN', 'JANUARY': 'JAN', 'JANUARI': 'JAN',
@@ -598,7 +610,7 @@
       year: 'ALL',
       month: 'ALL',
       period: 'MTD', // YTD, MTD, WTD
-      week: 'ALL',
+      selectedWeeks: [],    // Empty = ALL (Kolom D)
       selectedPits: [],     // Empty = ALL (Kolom H)
       selectedSections: [], // Empty = ALL (Kolom A)
       activeTab: 'overview',
@@ -667,7 +679,6 @@
     function buildGoogleSheetCsvUrls(rawInput) {
       const trimmed = (rawInput || '').trim();
       if (!trimmed) return [];
-      // Keep published CSV links intact without appending extra query parameters that can break some endpoints
       if (trimmed.includes('/pub') || trimmed.includes('output=csv') || trimmed.includes('/gviz/tq?')) {
         return [trimmed];
       }
@@ -770,6 +781,7 @@
         headerCols.includes('MODEL UNIT') ||
         headerCols.includes('SUB KOMPONEN');
 
+      // Kolom D (index 3) untuk WEEK sesuai struktur CSV Sheet1
       const idxMap = {
         section: findHeaderIndex(headerCols, ['SECTION'], 0),
         cluster: findHeaderIndex(headerCols, ['CLUSTER'], 1),
@@ -797,8 +809,8 @@
           const yrVal = String(cols[idxMap.tahun] || '').trim() || '2026';
           const moVal = normalizeMonth(cols[idxMap.month], cols[idxMap.bulan]);
           const wkVal = normalizeWeek(cols[idxMap.week]);
-          const secVal = (cols[idxMap.section] || 'GENERAL').toUpperCase().trim();
-          const pitVal = (cols[idxMap.pit] || 'ALL').toUpperCase().trim();
+          const secVal = (cols[idxMap.section] || '').toUpperCase().trim();
+          const pitVal = (cols[idxMap.pit] || '').toUpperCase().trim();
           const compVal = (cols[idxMap.comp] || 'OTHERS').toUpperCase().trim();
           const subVal = (cols[idxMap.sub] || compVal).toUpperCase().trim();
           const durHours = parseDurationToHours(cols[idxMap.durasi]);
@@ -847,7 +859,7 @@
 
       state.year = targetYear;
       state.month = targetMonth;
-      state.week = 'ALL';
+      state.selectedWeeks = [];
       state.selectedPits = [];
       state.selectedSections = [];
       state.selectedComponent = null;
@@ -951,31 +963,6 @@
     // =========================================================================
     // 2. DATA PARSING & BASELINE DATASET BUILDER
     // =========================================================================
-    function splitCSVLine(line, delimiter = ',') {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        const next = line[i + 1];
-        if (ch === '"') {
-          if (inQuotes && next === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === delimiter && !inQuotes) {
-          result.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
-
     function normalizeMonth(monthRaw, bulanRaw) {
       const candidates = [bulanRaw, monthRaw]
         .map(v => String(v || '').toUpperCase().trim())
@@ -988,14 +975,16 @@
       return 'NOV';
     }
 
+    // Normalisasi Week dari Kolom D tanpa memaksa nilai kosong menjadi WEEK 1
     function normalizeWeek(weekRaw) {
-      const s = String(weekRaw || '').toUpperCase().trim();
-      const numMatch = s.match(/(\d+)/);
+      const s = String(weekRaw || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      if (!s || INVALID_FILTER_VALUES.includes(s)) return '';
+      const numMatch = s.match(/^(?:WEEK|WK|W|MINGGU)?\s*0*(\d+)$/i) || s.match(/(\d+)/);
       if (numMatch) {
-        const n = Math.max(1, parseInt(numMatch[1], 10));
-        return `WEEK ${n}`;
+        const n = parseInt(numMatch[1], 10);
+        if (n >= 1 && n <= 53) return `WEEK ${n}`;
       }
-      return s || 'WEEK 1';
+      return s;
     }
 
     function parseDurationToHours(val) {
@@ -1005,7 +994,6 @@
 
       str = str.replace(/<[^>]+>/g, '').trim();
 
-      // Indonesian/English duration strings e.g. "12 jam 30 menit" or "4.5 hours"
       if (/[a-zA-Z]/.test(str) && !/^\d{1,3}:\d{2}(:\d{2})?$/.test(str)) {
         const hrMatch = str.match(/(-?\d+(?:[.,]\d+)?)\s*(?:jam|hr|hrs|hour|hours)/i);
         const minMatch = str.match(/(\d+(?:[.,]\d+)?)\s*(?:menit|min|mins|minute|minutes)/i);
@@ -1016,7 +1004,6 @@
         }
       }
 
-      // Match HH:MM:SS or H:MM:SS or MM:SS
       const hmsMatch = str.match(/^(-?\d+):(\d{1,2})(?::(\d{1,2}(?:[.,]\d+)?))?$/);
       if (hmsMatch) {
         const sign = hmsMatch[1].startsWith('-') ? -1 : 1;
@@ -1026,7 +1013,6 @@
         return sign * (hrs + mins / 60 + secs / 3600);
       }
 
-      // Handle comma decimal vs dot decimal cleanly
       const normalizedNum = str.includes(',') && !str.includes('.')
         ? str.replace(',', '.')
         : str.replace(/,/g, '');
@@ -1059,11 +1045,10 @@
         { comp: 'ACCIDENT', subs: ['BODY & BUMPER', 'GLASS & FRAME', 'SAFETY GUARD'], baseFreq: 2, baseDur: 36 }
       ];
 
-      const weeks = ['WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
-      const weekMult = { 'WEEK 2': 0.72, 'WEEK 3': 1.05, 'WEEK 4': 1.28, 'WEEK 5': 1.12 };
+      const weeks = ['WEEK 1', 'WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
+      const weekMult = { 'WEEK 1': 0.88, 'WEEK 2': 0.72, 'WEEK 3': 1.05, 'WEEK 4': 1.28, 'WEEK 5': 1.12 };
       const records = [];
 
-      // Primary target slice: 2026 | NOV (scaled so totals feel realistic and rich)
       clusters.forEach((cl, cIdx) => {
         cl.models.forEach((mod, mIdx) => {
           const modelScale = mIdx === 0 ? 1.0 : (mIdx === 1 ? 0.62 : 0.38);
@@ -1094,7 +1079,6 @@
         });
       });
 
-      // Add supporting records for other months & years so slicers remain interactive
       const extraSlices = [
         { Year: '2026', Month: 'OKT', mult: 0.92 },
         { Year: '2026', Month: 'JAN', mult: 0.78 },
@@ -1153,7 +1137,11 @@
     // 3. FILTERING & AGGREGATION ENGINE
     // =========================================================================
     function getAvailableWeeksInSlice(records) {
-      const weeks = Array.from(new Set(records.map(r => r.Week).filter(Boolean)));
+      const weeks = Array.from(new Set(
+        records
+          .map(r => (r.Week || '').trim())
+          .filter(w => w && !INVALID_FILTER_VALUES.includes(w.toUpperCase()))
+      ));
       return weeks.sort((a, b) => {
         const na = parseInt((a.match(/(\d+)/) || [0, 999])[1], 10);
         const nb = parseInt((b.match(/(\d+)/) || [0, 999])[1], 10);
@@ -1161,10 +1149,9 @@
       });
     }
 
-    function getFilteredRecords() {
+    function getMonthScopeRecords() {
       const monthIdx = MONTHS.indexOf(state.month);
 
-      // Base records matching Year, PIT, and Section
       const baseRecords = state.records.filter(r => {
         if (state.year && state.year !== 'ALL' && String(r.Year) !== String(state.year)) return false;
         if (state.selectedPits.length > 0 && !state.selectedPits.includes(r.Pit)) return false;
@@ -1172,7 +1159,7 @@
         return true;
       });
 
-      const monthScopeRecords = baseRecords.filter(r => {
+      return baseRecords.filter(r => {
         if (state.period === 'YTD') {
           if (!state.month || state.month === 'ALL' || monthIdx === -1) return true;
           const rIdx = MONTHS.indexOf(r.Month);
@@ -1181,16 +1168,18 @@
         if (state.month && state.month !== 'ALL' && r.Month !== state.month) return false;
         return true;
       });
+    }
 
+    function getFilteredRecords() {
+      const monthScopeRecords = getMonthScopeRecords();
       const availableWeeks = getAvailableWeeksInSlice(monthScopeRecords);
       const latestWeek = availableWeeks[availableWeeks.length - 1] || null;
 
       return monthScopeRecords.filter(r => {
-        if (state.period === 'WTD') {
-          const targetWk = (state.week && state.week !== 'ALL') ? state.week : latestWeek;
-          if (targetWk && r.Week !== targetWk) return false;
-        } else if (state.week && state.week !== 'ALL' && r.Week !== state.week) {
-          return false;
+        if (state.selectedWeeks.length > 0) {
+          if (!state.selectedWeeks.includes(r.Week)) return false;
+        } else if (state.period === 'WTD') {
+          if (latestWeek && r.Week !== latestWeek) return false;
         }
 
         if (state.selectedComponent && r.Component !== state.selectedComponent) {
@@ -1221,10 +1210,8 @@
         return `<button onclick="selectMonth('${mo}')" class="slicer-btn py-1 text-xs font-bold text-center cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${mo}</button>`;
       }).join('');
 
-      const invalidValues = ['', '-', '#N/A', 'N/A', 'NULL', 'ALL'];
-
       const uniquePits = Array.from(new Set(
-        state.records.map(r => (r.Pit || '').trim()).filter(v => !invalidValues.includes(v.toUpperCase()))
+        state.records.map(r => (r.Pit || '').trim()).filter(v => !INVALID_FILTER_VALUES.includes(v.toUpperCase()))
       )).sort();
       const pitContainer = document.getElementById('pit-slicer-list');
       pitContainer.innerHTML = uniquePits.map(pit => {
@@ -1233,13 +1220,25 @@
       }).join('');
 
       const uniqueSections = Array.from(new Set(
-        state.records.map(r => (r.Section || '').trim()).filter(v => !invalidValues.includes(v.toUpperCase()))
+        state.records.map(r => (r.Section || '').trim()).filter(v => !INVALID_FILTER_VALUES.includes(v.toUpperCase()))
       )).sort();
       const secContainer = document.getElementById('section-slicer-list');
       secContainer.innerHTML = uniqueSections.map(sec => {
         const active = state.selectedSections.includes(sec);
         return `<button onclick="toggleSection('${sec.replace(/'/g, "\\'")}')" title="${sec}" class="slicer-btn shrink-0 px-2 py-1.5 text-[11px] leading-tight font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${sec}</button>`;
       }).join('');
+
+      // WEEK SLICER (KOLOM D)
+      const uniqueWeeks = getAvailableWeeksInSlice(state.records);
+      const displayWeeks = uniqueWeeks.length > 0 ? uniqueWeeks : ['WEEK 1', 'WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
+      const weekContainer = document.getElementById('week-slicer-list');
+      if (weekContainer) {
+        weekContainer.innerHTML = displayWeeks.map(wk => {
+          const active = state.selectedWeeks.includes(wk);
+          const shortLabel = wk.replace(/^WEEK\s*/i, 'WK ');
+          return `<button onclick="toggleWeek('${wk.replace(/'/g, "\\'")}')" title="${wk}" class="slicer-btn py-1.5 px-1 text-[11px] leading-tight font-bold text-center truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${shortLabel}</button>`;
+        }).join('');
+      }
 
       // Period buttons styling
       ['YTD', 'MTD', 'WTD'].forEach(p => {
@@ -1255,9 +1254,10 @@
       const badge = document.getElementById('active-filter-badge');
       const pitLabel = state.selectedPits.length ? state.selectedPits.join(',') : 'ALL PIT';
       const secLabel = state.selectedSections.length ? state.selectedSections.join(',') : 'ALL SEC';
+      const wkLabel = state.selectedWeeks.length ? state.selectedWeeks.join(',') : 'ALL WK';
       const compLabel = state.selectedComponent ? ` | ${state.selectedComponent}` : '';
       if (badge) {
-        badge.textContent = `Filter: ${state.year} | ${state.month} | ${state.period} | ${pitLabel} | ${secLabel}${compLabel}`;
+        badge.textContent = `Filter: ${state.year} | ${state.month} | ${state.period} | ${wkLabel} | ${pitLabel} | ${secLabel}${compLabel}`;
       }
 
       const pSuffix = state.period;
@@ -1279,6 +1279,16 @@
 
     function setPeriod(p) {
       state.period = p;
+      if (p === 'WTD') {
+        const monthScopeRecords = getMonthScopeRecords();
+        const availableWeeks = getAvailableWeeksInSlice(monthScopeRecords);
+        const latestWeek = availableWeeks[availableWeeks.length - 1];
+        if (latestWeek && state.selectedWeeks.length === 0) {
+          state.selectedWeeks = [latestWeek];
+        }
+      } else {
+        state.selectedWeeks = [];
+      }
       updateDashboard();
     }
 
@@ -1306,6 +1316,22 @@
       updateDashboard();
     }
 
+    function toggleWeek(wk) {
+      const idx = state.selectedWeeks.indexOf(wk);
+      if (idx >= 0) state.selectedWeeks.splice(idx, 1);
+      else state.selectedWeeks.push(wk);
+      if (state.period === 'WTD' && state.selectedWeeks.length !== 1) {
+        state.period = 'MTD';
+      }
+      updateDashboard();
+    }
+
+    function clearWeekFilter() {
+      state.selectedWeeks = [];
+      if (state.period === 'WTD') state.period = 'MTD';
+      updateDashboard();
+    }
+
     function toggleComponentFilter(comp) {
       state.selectedComponent = state.selectedComponent === comp ? null : comp;
       updateDashboard();
@@ -1315,6 +1341,7 @@
       state.year = '2026';
       state.month = 'NOV';
       state.period = 'MTD';
+      state.selectedWeeks = [];
       state.selectedPits = [];
       state.selectedSections = [];
       state.selectedComponent = null;
@@ -1403,7 +1430,8 @@
       displayWeeks.forEach(w => { weekMap[w] = { freq: 0, dur: 0 }; });
 
       records.forEach(r => {
-        const wk = r.Week || 'WEEK 1';
+        const wk = (r.Week || '').trim();
+        if (!wk || INVALID_FILTER_VALUES.includes(wk.toUpperCase())) return;
         if (!weekMap[wk]) weekMap[wk] = { freq: 0, dur: 0 };
         weekMap[wk].freq += r.Frequency_Case || 0;
         weekMap[wk].dur += r.Duration_Hour || 0;
@@ -1419,9 +1447,11 @@
         const freqPct = Math.min(100, (d.freq / scaleMax) * 100);
         const durLabel = d.dur.toFixed(1).replace(/\.0$/, '');
         const freqLabel = String(Math.round(d.freq));
+        const isSelected = state.selectedWeeks.includes(wk);
         return `
-          <div class="grid grid-cols-12 items-center gap-2 py-1">
-            <div class="col-span-2 text-xs sm:text-sm font-extrabold text-gray-200 tracking-wide">${wk}</div>
+          <div onclick="toggleWeek('${wk.replace(/'/g, "\\'")}')" title="Klik untuk filter ${wk}"
+               class="grid grid-cols-12 items-center gap-2 py-1 px-1.5 rounded cursor-pointer transition ${isSelected ? 'bg-white/10 ring-1 ring-[#F5B800]' : 'hover:bg-white/5'}">
+            <div class="col-span-2 text-xs sm:text-sm font-extrabold ${isSelected ? 'text-[#F5B800]' : 'text-gray-200'} tracking-wide">${wk}</div>
             <div class="col-span-10 space-y-1">
               <!-- Duration Bar (Orange) -->
               <div class="flex items-center gap-1.5"
@@ -1445,9 +1475,12 @@
       container.innerHTML = `
         <div class="relative flex-1 flex flex-col justify-between">
           <div class="space-y-1.5">${rowsHtml}</div>
-          <div class="flex items-center justify-end gap-4 text-[11px] font-bold mt-2 pt-1 border-t border-white/10">
-            <span class="flex items-center gap-1.5 text-orange-400"><span class="w-2.5 h-2.5 inline-block bg-[#E87424]"></span>DURATION</span>
-            <span class="flex items-center gap-1.5 text-blue-400"><span class="w-2.5 h-2.5 inline-block bg-[#3B73D9]"></span>FREQUENCY</span>
+          <div class="flex items-center justify-between gap-4 text-[11px] font-bold mt-2 pt-1 border-t border-white/10">
+            <span class="text-gray-400 font-normal">Klik baris Week untuk filter cepat</span>
+            <div class="flex items-center gap-4">
+              <span class="flex items-center gap-1.5 text-orange-400"><span class="w-2.5 h-2.5 inline-block bg-[#E87424]"></span>DURATION</span>
+              <span class="flex items-center gap-1.5 text-blue-400"><span class="w-2.5 h-2.5 inline-block bg-[#3B73D9]"></span>FREQUENCY</span>
+            </div>
           </div>
         </div>
       `;
