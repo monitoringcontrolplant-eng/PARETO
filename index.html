@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PARETO DASHBOARD - MHU PROJECT | PT. BINA SARANA SUKSES</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Library PptxGenJS untuk Export Langsung ke PowerPoint (.pptx) -->
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -108,12 +110,62 @@
       filter: invert(0.85) sepia(1) saturate(4) hue-rotate(5deg);
       cursor: pointer;
     }
+
+    .slide-preview-card {
+      background: #121212;
+      border: 1.5px solid #383838;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+      user-select: text;
+    }
+
+    /* PRINT / PDF STYLES */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #section-report {
+        display: block !important;
+      }
+      .slide-preview-card {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        border: 1.5px solid #222222 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 0 !important;
+      }
+      .slide-preview-card:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .print-dark-text {
+        color: #111111 !important;
+      }
+      .print-light-bg {
+        background: #F4F4F5 !important;
+        border-color: #D4D4D8 !important;
+      }
+      textarea, input {
+        color: #111111 !important;
+        background: transparent !important;
+        border-color: #A1A1AA !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOP UTILITY BAR -->
-  <div class="bg-[#101010] border-b border-[#262626] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-ui">
+  <div class="no-print bg-[#101010] border-b border-[#262626] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-ui">
     <div class="flex flex-wrap items-center gap-1.5">
       <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer">
         1. OVERVIEW (CLUSTER & MODEL)
@@ -129,6 +181,9 @@
       </button>
       <button onclick="switchTab('meeting')" id="tab-meeting" class="tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
         <span>📊 5. MEETING DIREKSI (CUT-OFF)</span>
+      </button>
+      <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-emerald-300 border border-emerald-500/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
+        <span>📑 6. KELOLA LAPORAN (PPT / PDF)</span>
       </button>
     </div>
 
@@ -152,7 +207,7 @@
   </div>
 
   <!-- MAIN INDUSTRIAL HEADER -->
-  <header class="px-3 pt-2.5 pb-1">
+  <header class="no-print px-3 pt-2.5 pb-1">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
       
       <!-- LEFT BRANDING -->
@@ -414,8 +469,13 @@
           <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
             <span>📋 BOARD OF DIRECTORS MEETING — EXECUTIVE PARETO & CUT-OFF MONITOR</span>
           </div>
-          <div id="meeting-cutoff-summary-tag" class="text-xs font-ui font-bold bg-black/85 text-[#F5B800] px-2.5 py-0.5 rounded">
-            Periode Aktif: Semua Tanggal
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="meeting-cutoff-summary-tag" class="text-xs font-ui font-bold bg-black/85 text-[#F5B800] px-2.5 py-0.5 rounded">
+              Periode Aktif: Semua Tanggal
+            </div>
+            <button onclick="openReportFromMeeting()" class="px-3 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white font-ui font-bold text-xs shadow flex items-center gap-1 cursor-pointer">
+              <span>📑 Kelola & Export Laporan (Tab 6) →</span>
+            </button>
           </div>
         </div>
 
@@ -582,16 +642,206 @@
 
     </section>
 
+    <!-- ==================== VIEW 6: KELOLA LAPORAN DIREKSI (PPT / PDF & PROGRAM KERJA) ==================== -->
+    <section id="section-report" class="hidden space-y-4">
+
+      <!-- TOP CONTROL BAR (NO-PRINT) -->
+      <div class="no-print panel-card border-2 border-emerald-500/60 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-500 text-black px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
+            <span>📑 6. KELOLA LAPORAN DIREKSI — PREVIEW, REVISI PROGRAM KERJA & EXPORT PPT / PDF</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 font-ui text-xs">
+            <button onclick="syncReportFromCutoff(true)" class="px-3 py-1.5 rounded bg-black/85 hover:bg-black text-[#F5B800] font-bold cursor-pointer">
+              🔄 Refresh dari Filter Tab 5
+            </button>
+            <button onclick="exportReportToPPTX()" class="px-3.5 py-1.5 rounded bg-[#F5B800] hover:bg-[#FFD000] text-black font-extrabold shadow cursor-pointer flex items-center gap-1">
+              <span>📊 Download PPT (.pptx)</span>
+            </button>
+            <button onclick="window.print()" class="px-3.5 py-1.5 rounded bg-blue-700 hover:bg-blue-600 text-white font-extrabold shadow cursor-pointer flex items-center gap-1">
+              <span>🖨 Print / Simpan PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-3 bg-[#151515] font-ui text-xs grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">JUDUL LAPORAN PRESENTASI</label>
+            <input type="text" id="rpt-custom-title" value="LAPORAN ANALISA PARETO BREAKDOWN & PROGRAM KERJA PLANT" oninput="updateReportHeaderMeta()"
+                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-emerald-400 text-white font-semibold outline-none" />
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">DISUSUN OLEH (PLANT ENGINEER)</label>
+            <input type="text" id="rpt-author-input" value="Plant Engineering — MHU Project (PT. BSS)" oninput="updateReportHeaderMeta()"
+                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-emerald-400 text-gray-100 outline-none" />
+          </div>
+          <div class="md:col-span-4 bg-emerald-950/40 border border-emerald-600/40 rounded p-2 text-[11px] text-emerald-200">
+            <div class="font-bold text-emerald-400">Parameter Cut-Off Aktif (Dari Tab 5):</div>
+            <div id="rpt-active-filter-banner" class="mt-0.5 text-gray-200">Memuat filter...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SLIDE 1: EXECUTIVE SUMMARY & PARETO CLUSTER / KOMPARTMEN ==================== -->
+      <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
+        <div class="border-b-2 border-[#F5B800] pb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-ui font-bold text-[#F5B800] tracking-wider">SLIDE 1 / 3 • EXECUTIVE SUMMARY & PARETO BREAKDOWN</div>
+            <h2 id="rpt-slide1-title" class="text-xl sm:text-2xl font-extrabold text-white print-dark-text tracking-wide mt-0.5">
+              LAPORAN ANALISA PARETO BREAKDOWN & PROGRAM KERJA PLANT
+            </h2>
+          </div>
+          <div class="text-right font-ui text-xs">
+            <div id="rpt-slide1-period" class="font-bold text-[#F5B800] print-dark-text">Periode Cut-Off: -</div>
+            <div id="rpt-slide1-author" class="text-gray-400">Plant Engineering — MHU Project (PT. BSS)</div>
+          </div>
+        </div>
+
+        <!-- 4 KPI BOXES -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-[#1B1B1B] print-light-bg border border-gray-700 p-3 rounded">
+            <div class="text-[11px] font-bold text-gray-400">TOTAL FREQUENCY BREAKDOWN</div>
+            <div id="rpt-kpi-freq" class="text-2xl sm:text-3xl font-extrabold text-[#F5B800] print-dark-text mt-0.5">0 CASE</div>
+            <div id="rpt-kpi-unit-count" class="text-[11px] font-ui text-gray-400">0 unit terdampak</div>
+          </div>
+          <div class="bg-[#1B1B1B] print-light-bg border border-gray-700 p-3 rounded">
+            <div class="text-[11px] font-bold text-gray-400">TOTAL DOWNTIME DURATION</div>
+            <div id="rpt-kpi-dur" class="text-2xl sm:text-3xl font-extrabold text-orange-400 print-dark-text mt-0.5">0 HOUR</div>
+            <div id="rpt-kpi-mttr" class="text-[11px] font-ui text-gray-400">MTTR: 0.0 Jam / Case</div>
+          </div>
+          <div class="bg-[#1B1B1B] print-light-bg border border-gray-700 p-3 rounded">
+            <div class="text-[11px] font-bold text-gray-400">CLUSTER DOMINAN (#1)</div>
+            <div id="rpt-kpi-cluster" class="text-lg sm:text-xl font-extrabold text-blue-300 print-dark-text truncate mt-1">-</div>
+            <div id="rpt-kpi-cluster-sub" class="text-[11px] font-ui text-gray-400">-</div>
+          </div>
+          <div class="bg-[#1B1B1B] print-light-bg border border-gray-700 p-3 rounded">
+            <div class="text-[11px] font-bold text-gray-400">KOMPARTMEN DOMINAN (#1)</div>
+            <div id="rpt-kpi-comp" class="text-lg sm:text-xl font-extrabold text-red-400 print-dark-text truncate mt-1">-</div>
+            <div id="rpt-kpi-comp-sub" class="text-[11px] font-ui text-gray-400">-</div>
+          </div>
+        </div>
+
+        <!-- 2 PARETO CHARTS SIDE BY SIDE -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[#181818] print-light-bg border border-gray-800 rounded p-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#F5B800] print-dark-text mb-2">
+              GRAFIK 1: PARETO CLUSTER BERDASARKAN DURASI (HOUR) & CASE
+            </h3>
+            <div id="rpt-chart-clusters" class="space-y-2 font-ui text-xs"></div>
+          </div>
+
+          <div class="bg-[#181818] print-light-bg border border-gray-800 rounded p-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#F5B800] print-dark-text mb-2">
+              GRAFIK 2: PARETO KOMPARTMEN PENYEBAB BREAKDOWN
+            </h3>
+            <div id="rpt-chart-components" class="space-y-2 font-ui text-xs"></div>
+          </div>
+        </div>
+
+        <!-- EDITABLE EXECUTIVE HIGHLIGHT NOTES -->
+        <div class="bg-[#181818] print-light-bg border border-amber-500/40 rounded p-3 font-ui text-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold text-[#F5B800] print-dark-text">✍️ EXECUTIVE HIGHLIGHT / CATATAN PLANT ENGINEER (DAPAT DIREVISI):</span>
+            <span class="no-print text-[10px] text-gray-400">Teks ini ikut masuk ke Slide 1 PPT & PDF</span>
+          </div>
+          <textarea id="rpt-exec-notes" rows="3"
+                    class="w-full p-2 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] text-gray-100 leading-relaxed outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- ==================== SLIDE 2: TOP 10 UNIT PARETO TERTINGGI ==================== -->
+      <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
+        <div class="border-b-2 border-[#F5B800] pb-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-ui font-bold text-[#F5B800] tracking-wider">SLIDE 2 / 3 • ANALISA UNIT HIGH PARETO</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white print-dark-text tracking-wide">
+              TOP 10 UNIT PARETO TERTINGGI (CODE NUMBER & KONTRIBUSI DOWNTIME)
+            </h2>
+          </div>
+          <div id="rpt-slide2-tag" class="text-xs font-ui font-bold text-gray-300 print-dark-text">-</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Visual Horizontal Bar Chart -->
+          <div class="lg:col-span-6 bg-[#181818] print-light-bg border border-gray-800 rounded p-3">
+            <h3 class="text-sm font-extrabold text-[#F5B800] print-dark-text mb-2">
+              GRAFIK 3: PERBANDINGAN DURASI DOWNTIME TOP 10 UNIT (HOUR)
+            </h3>
+            <div id="rpt-chart-top-units" class="space-y-2 font-ui text-xs"></div>
+          </div>
+
+          <!-- Compact Unit Detail Table -->
+          <div class="lg:col-span-6 overflow-x-auto border border-gray-800 rounded">
+            <table class="w-full text-left border-collapse font-ui text-[11px]">
+              <thead class="bg-[#1D1D1D] text-[#F5B800] border-b border-gray-700">
+                <tr>
+                  <th class="py-2 px-2">RK</th>
+                  <th class="py-2 px-2">UNIT / MODEL</th>
+                  <th class="py-2 px-2 text-right">CASE</th>
+                  <th class="py-2 px-2 text-right">HOUR</th>
+                  <th class="py-2 px-2">KOMPARTMEN & PROBLEM</th>
+                </tr>
+              </thead>
+              <tbody id="rpt-slide2-tbody" class="divide-y divide-gray-800 bg-[#151515] text-gray-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SLIDE 3: PROGRAM KERJA & ACTION PLAN (EDITABLE) ==================== -->
+      <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-3">
+        <div class="border-b-2 border-[#F5B800] pb-2 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-ui font-bold text-[#F5B800] tracking-wider">SLIDE 3 / 3 • CORRECTIVE & PREVENTIVE ACTION PLAN</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white print-dark-text tracking-wide">
+              PROGRAM KERJA PENURUNAN CASE & DURASI BREAKDOWN
+            </h2>
+          </div>
+          <div class="no-print flex items-center gap-2 font-ui text-xs">
+            <button onclick="regenerateActionPlanFromData()" class="px-2.5 py-1 rounded bg-[#262626] hover:bg-[#333333] text-amber-300 border border-amber-500/40 font-semibold cursor-pointer">
+              ↻ Reset Rekomendasi Otomatis
+            </button>
+            <button onclick="addActionPlanRow()" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer">
+              + Tambah Baris Program Kerja
+            </button>
+          </div>
+        </div>
+
+        <p class="no-print text-xs font-ui text-gray-400">
+          Klik langsung pada kolom tabel di bawah ini untuk mengedit/merevisi <b>Temuan, Root Cause, Program Kerja, PIC, Target Date,</b> maupun <b>Status</b> sebelum menekan tombol <b>Download PPT (.pptx)</b> atau <b>Print / Simpan PDF</b>.
+        </p>
+
+        <div class="overflow-x-auto border border-gray-700 rounded">
+          <table class="w-full text-left border-collapse font-ui text-xs">
+            <thead class="bg-[#1D1D1D] text-[#F5B800] border-b border-gray-700">
+              <tr>
+                <th class="py-2 px-2.5 w-10">NO</th>
+                <th class="py-2 px-2.5 w-44">FOKUS KOMPARTMEN / UNIT</th>
+                <th class="py-2 px-2.5">TEMUAN & ROOT CAUSE</th>
+                <th class="py-2 px-2.5">PROGRAM KERJA / ACTION PLAN</th>
+                <th class="py-2 px-2.5 w-32">PIC</th>
+                <th class="py-2 px-2.5 w-28">TARGET</th>
+                <th class="py-2 px-2.5 w-28">STATUS</th>
+                <th class="no-print py-2 px-2 w-10 text-center">AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="rpt-action-tbody" class="divide-y divide-gray-800 bg-[#151515] text-gray-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
   </main>
 
   <!-- FLOATING INTERACTIVE TOOLTIP -->
-  <div id="chart-tooltip" class="fixed pointer-events-none z-50 hidden bg-[#0D0D0D]/95 border border-[#F5B800] text-white px-3 py-2 rounded shadow-2xl text-xs font-ui max-w-xs">
+  <div id="chart-tooltip" class="no-print fixed pointer-events-none z-50 hidden bg-[#0D0D0D]/95 border border-[#F5B800] text-white px-3 py-2 rounded shadow-2xl text-xs font-ui max-w-xs">
     <div id="tt-header" class="font-bold text-[#F5B800] border-b border-gray-700 pb-1 mb-1"></div>
     <div id="tt-body" class="space-y-0.5 text-gray-200"></div>
   </div>
 
   <!-- DATA UPLOAD & TEMPLATE MODAL -->
-  <div id="data-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-ui">
+  <div id="data-modal" class="no-print fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-ui">
     <div class="bg-[#181818] border-2 border-[#F5B800] rounded-lg max-w-2xl w-full p-5 shadow-2xl text-gray-200 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-700 pb-3">
         <h3 class="text-lg font-bold text-[#F5B800] flex items-center gap-2">
@@ -725,6 +975,44 @@
       'ACCIDENT': '#DC2626'
     };
 
+    const ACTION_PLAN_TEMPLATES = {
+      'UNDERCARRIAGE': {
+        rootCause: 'Keausan komponen tyre/rim/track & kondisi jalan hauling basah/berbatu mempercepat kerusakan undercarriage.',
+        program: '1. Audit tekanan angin & tread depth harian sebelum shift.\n2. Koordinasi tim Road Maintenance untuk grading area loading & front.\n3. Backlog replacement part undercarriage kritis saat PS.',
+        pic: 'Tyre & Track Supv / Pit Control'
+      },
+      'ELECTRICAL SYSTEM': {
+        rootCause: 'Korsleting wiring harness akibat gesekan/kelembaban & gangguan sensor sistem kontrol.',
+        program: '1. Re-routing & penambahan pelindung conduit pada jalur harness rawan gesek.\n2. Pengecekan tegangan alternator, baterai & konektor saat PM.\n3. Kalibrasi ulang sensor fault pada unit high-case.',
+        pic: 'Auto Electrician Leader'
+      },
+      'ELECTRICAL': {
+        rootCause: 'Korsleting wiring harness akibat gesekan/kelembaban & gangguan sensor sistem kontrol.',
+        program: '1. Re-routing & penambahan pelindung conduit pada jalur harness rawan gesek.\n2. Pengecekan tegangan alternator, baterai & konektor saat PM.\n3. Kalibrasi ulang sensor fault pada unit high-case.',
+        pic: 'Auto Electrician Leader'
+      },
+      'ENGINE': {
+        rootCause: 'Penurunan tekanan bahan bakar, kontaminasi filter & overheat pada beban hauling tinggi.',
+        program: '1. Penggantian water separator & fuel filter sesuai interval ketat.\n2. Flushing cooling system & pembersihan radiator core berkala.\n3. Analisa parameter engine via diagnostic tool pada unit top pareto.',
+        pic: 'Wheel / A2B Group Leader'
+      },
+      'BRAKE': {
+        rootCause: 'Kebocoran angin pada brake valve / air piping & keausan slack adjuster.',
+        program: '1. Leak test sistem pneumatik & drain air tank setiap P2H.\n2. Adjustment slack adjuster & inspeksi lining saat service berkala.\n3. Ketersediaan fast-moving seal kit & valve di warehouse.',
+        pic: 'Brake & Pneumatic Specialist'
+      },
+      'HYDRAULIC': {
+        rootCause: 'Hose hydraulic pecah akibat pressure spike & rubbing antar hose.',
+        program: '1. Pemasangan spiral guard & clamp pada titik gesek hose utama.\n2. Pengecekan pressure relief valve & kebersihan oli hidrolik.\n3. Standarisasi crimping hose cadangan di workshop.',
+        pic: 'Hydraulic & A2B Foreman'
+      },
+      'TRANSMISSION': {
+        rootCause: 'Slip clutch / temperatur oli transmisi tinggi saat tanjakan.',
+        program: '1. Edukasi operator terkait pemilihan gear yang tepat di grade.\n2. Pengecekan level, kualitas oli & strainer transmisi.\n3. Monitoring temperatur T/M via VHMS/telemetry.',
+        pic: 'Plant Engineer & Trainer'
+      }
+    };
+
     let state = {
       year: 'ALL',
       month: 'ALL',
@@ -736,6 +1024,8 @@
       selectedComponent: null,
       meetingSort: 'dur',
       records: [],
+      reportSnapshot: null,
+      reportActionRows: [],
       sheetSync: {
         url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv',
         autoOnLoad: true,
@@ -866,27 +1156,22 @@
       return fallbackIdx;
     }
 
-    // Parser tanggal yang mengabaikan cell jam saja (seperti "08:00:00") dan membaca tanggal lengkap
     function tryExtractValidISO(rawCell) {
       const s = String(rawCell || '').trim();
       if (!s) return '';
-      // Abaikan jika isinya hanya jam (HH:MM atau HH:MM:SS)
       if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(s)) return '';
 
-      // 1. YYYY-MM-DD atau YYYY/MM/DD (termasuk yang diikuti jam)
       const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
       if (ymd) {
         return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
       }
 
-      // 2. DD-MM-YYYY atau DD/MM/YYYY (termasuk 05/12/2026 atau 5-12-26)
       const dmyNum = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
       if (dmyNum) {
         const yr = dmyNum[3].length === 2 ? `20${dmyNum[3]}` : dmyNum[3];
         return `${yr}-${dmyNum[2].padStart(2, '0')}-${dmyNum[1].padStart(2, '0')}`;
       }
 
-      // 3. DD-MMM-YY / DD MMM YYYY (contoh: 05-Dec-26, 5 Des 2026, 05-Dec-2026)
       const dmyText = s.match(/^(\d{1,2})[-/.\s]+([A-Za-z]+)[-/.\s]+(\d{2,4})/);
       if (dmyText) {
         const rawMo = dmyText[2].toUpperCase();
@@ -978,7 +1263,6 @@
           const subVal = (cols[idxMap.sub] || compVal).toUpperCase().trim();
           const probVal = (cols[idxMap.problem] || cols[idxMap.detailJob] || '-').trim();
 
-          // Prioritaskan kolom tanggal asli (DATE START PROGRES, DATE PPU, DATE RFU) dan abaikan kolom yang isinya hanya jam
           const dateISO = parseRecordDateISO(
             [cols[idxMap.dateStart], cols[idxMap.datePpu], cols[idxMap.startBd], cols[idxMap.dateRfu]],
             yrVal,
@@ -1199,7 +1483,7 @@
 
     function buildBaselineRecords() {
       const clusters = [
-        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], units: ['HT81101', 'HT81104', 'HT81112', 'HT81120', 'HT81205'], weight: 1.35, section: 'WHEEL', pit: 'BLP' },
+        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], units: ['HT81313', 'HT81123', 'HT81089', 'HT81655', 'HT81211'], weight: 1.35, section: 'WHEEL', pit: 'BLP' },
         { name: 'MINING - HAULING CO', models: ['DFH3310A12', 'DFH3250A02', 'CMT 96'], units: ['DT3301', 'DT3308', 'DT3214', 'DT9602'], weight: 1.05, section: 'DT', pit: 'BLP' },
         { name: 'MINING - RIPPING & DOZING', models: ['D85E-SS-2', 'D375A-6R', 'SD34-C3 XL'], units: ['DZ8503', 'DZ3751', 'DZ3407'], weight: 0.9, section: 'A2B', pit: 'STK' },
         { name: 'MINING - LOADING OB', models: ['XE1250', 'XE2000', 'PC1250SP-8R'], units: ['EX1252', 'EX2001', 'EX1258'], weight: 0.82, section: 'A2B', pit: 'STK' },
@@ -1208,18 +1492,16 @@
       ];
 
       const components = [
-        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], prob: 'Low power & fuel pressure drop', baseFreq: 24, baseDur: 165 },
-        { comp: 'ELECTRICAL', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], prob: 'Short circuit harness & sensor fault', baseFreq: 20, baseDur: 110 },
+        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], prob: 'Tyre cut & replace rim fitting', baseFreq: 18, baseDur: 165 },
+        { comp: 'ELECTRICAL SYSTEM', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], prob: 'Short circuit harness & sensor fault', baseFreq: 20, baseDur: 110 },
+        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], prob: 'Low power & fuel pressure drop', baseFreq: 24, baseDur: 135 },
         { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], prob: 'AC compressor tidak dingin / lampu kerja mati', baseFreq: 18, baseDur: 85 },
         { comp: 'BRAKE', subs: ['SLACK ADJUSTER & FITTING PARTS', 'BRAKE VALVE & AIR PIPING', 'LINING ASSY'], prob: 'Air pressure leak pada brake valve', baseFreq: 11, baseDur: 78 },
-        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], prob: 'Tyre cut & replace rim fitting', baseFreq: 9, baseDur: 92 },
         { comp: 'SUSPENSION', subs: ['TORQUE ROD & CROSS ROD', 'SPRING & SHOCK ABSORBER', 'BUSHING'], prob: 'Torque rod bushing aus / patah', baseFreq: 8, baseDur: 74 },
         { comp: 'CABIN & CHASSIS', subs: ['CAB BASE', 'DOOR & LATCH', 'MIRROR ASSY'], prob: 'Door lock & mounting cabin kendor', baseFreq: 7, baseDur: 55 },
         { comp: 'ATTACHMENT & WORK EQUIPMENT', subs: ['TOOTH BUCKET', 'BOOM & ARM', 'CYLINDER HYDRAULIC'], prob: 'Seal cylinder boom bocor', baseFreq: 7, baseDur: 88 },
         { comp: 'HYDRAULIC', subs: ['HOSE PIPING & FILTER', 'HYD TANK', 'HYD PUMP'], prob: 'Hose main pump burst', baseFreq: 8, baseDur: 95 },
-        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], prob: 'Transmission overheat / slip gear', baseFreq: 7, baseDur: 118 },
-        { comp: 'STEERING', subs: ['STEERING CASE & COVER', 'STEERING LINKAGE', 'VALVES & PIPING'], prob: 'Steering cylinder & orbitrol leak', baseFreq: 5, baseDur: 48 },
-        { comp: 'ACCIDENT', subs: ['BODY & BUMPER', 'GLASS & FRAME', 'SAFETY GUARD'], prob: 'Minor incident bumper & handrail', baseFreq: 2, baseDur: 36 }
+        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], prob: 'Transmission overheat / slip gear', baseFreq: 7, baseDur: 118 }
       ];
 
       const weeks = ['WEEK 1', 'WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
@@ -1239,11 +1521,11 @@
               const sec = (mIdx === 2 && cIdx === 0) ? 'TYRE' : cl.section;
               const unitCode = cl.units[(mIdx + compIdx + wIdx) % cl.units.length];
               const dayNum = Math.min(28, wIdx * 6 + ((compIdx % 5) + 1));
-              const dateISO = `2026-11-${String(dayNum).padStart(2, '0')}`;
+              const dateISO = `2026-12-${String(dayNum).padStart(2, '0')}`;
 
               records.push({
                 Year: '2026',
-                Month: 'NOV',
+                Month: 'DES',
                 Week: wk,
                 DateISO: dateISO,
                 Pit: pit,
@@ -1275,9 +1557,9 @@
       ];
       const sampleRow = [
         'WHEEL', 'MINING - HAULING OB', 'BLP', 'WEEK 1', '12', 'DECEMBER', '2026', 'BLP',
-        'CMT 106', 'HT81120', '4520', '128400', 'P1', 'Kebocoran angin brake', 'Replace valve & hose',
+        'CMT 106', 'HT81313', '4520', '128400', 'P1', 'Tyre cut & rim fitting', 'Replace tyre & rim',
         '05-Dec-26', '08:00:00', '05-Dec-26', '08:15:00', '05-Dec-26', '12:45:00',
-        'RFU', 'BRAKE', 'SLACK ADJUSTER & FITTING PARTS', 'Air leak', 'REPLACE PARTS', '04:30:00'
+        'RFU', 'UNDERCARRIAGE', 'TYRE & FITTING PARTS', 'Tyre cut', 'REPLACE PARTS', '04:30:00'
       ];
       const csvContent = [headers.join(','), sampleRow.map(v => `"${v}"`).join(',')].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -1470,7 +1752,7 @@
 
     function resetFilters() {
       state.year = '2026';
-      state.month = 'NOV';
+      state.month = 'DES';
       state.period = 'MTD';
       state.selectedWeeks = [];
       state.selectedPits = [];
@@ -1484,6 +1766,8 @@
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.id === 'tab-meeting') {
           btn.className = 'tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
+        } else if (btn.id === 'tab-report') {
+          btn.className = 'tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-emerald-300 border border-emerald-500/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
         } else {
           btn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer';
         }
@@ -1493,6 +1777,8 @@
       if (activeBtn) {
         if (tab === 'meeting') {
           activeBtn.className = 'tab-btn px-3 py-1 rounded font-extrabold bg-[#F5B800] text-black border border-[#F5B800] cursor-pointer flex items-center gap-1 shadow';
+        } else if (tab === 'report') {
+          activeBtn.className = 'tab-btn px-3 py-1 rounded font-extrabold bg-emerald-400 text-black border border-emerald-400 cursor-pointer flex items-center gap-1 shadow';
         } else {
           activeBtn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer';
         }
@@ -1502,27 +1788,31 @@
       const secComp = document.getElementById('section-component');
       const secSub = document.getElementById('section-subcomponent');
       const secMeeting = document.getElementById('section-meeting');
+      const secReport = document.getElementById('section-report');
 
       if (tab === 'all') {
         secOverview.classList.remove('hidden');
         secComp.classList.remove('hidden');
         secSub.classList.remove('hidden');
         secMeeting.classList.add('hidden');
+        secReport.classList.add('hidden');
       } else {
         secOverview.classList.toggle('hidden', tab !== 'overview');
         secComp.classList.toggle('hidden', tab !== 'component');
         secSub.classList.toggle('hidden', tab !== 'subcomponent');
         secMeeting.classList.toggle('hidden', tab !== 'meeting');
+        secReport.classList.toggle('hidden', tab !== 'report');
       }
 
       if (tab === 'meeting') renderMeetingView();
+      if (tab === 'report') syncReportFromCutoff(false);
     }
 
     function openDataModal() { document.getElementById('data-modal').classList.remove('hidden'); }
     function closeDataModal() { document.getElementById('data-modal').classList.add('hidden'); }
 
     // =========================================================================
-    // MEETING DIREKSI VIEW
+    // MEETING DIREKSI VIEW (TAB 5)
     // =========================================================================
     function initMeetingControlsFromData() {
       const validDates = state.records
@@ -1616,7 +1906,7 @@
       renderMeetingView();
     }
 
-    function renderMeetingView() {
+    function getMeetingFilteredData() {
       const startDate = (document.getElementById('meeting-start-date')?.value || '').trim();
       const cutoffDate = (document.getElementById('meeting-cutoff-date')?.value || '').trim();
       const clusterFilter = document.getElementById('meeting-cluster-select')?.value || 'ALL';
@@ -1637,77 +1927,28 @@
         return true;
       });
 
-      const summaryTag = document.getElementById('meeting-cutoff-summary-tag');
-      if (summaryTag) {
-        let rangeTxt = 'Semua Tanggal';
-        if (startDate && cutoffDate && startDate === cutoffDate) {
-          rangeTxt = `1 Hari Penuh: ${cutoffDate}`;
-        } else if (startDate || cutoffDate) {
-          rangeTxt = `${startDate || 'Awal'} s/d Cut-Off ${cutoffDate || 'Sekarang'}`;
-        }
-        summaryTag.textContent = `Cut-Off: ${rangeTxt} | ${clusterFilter} | ${sectionFilter} | PIT: ${pitFilter}`;
-      }
-
       const totalFreq = filtered.reduce((s, r) => s + (r.Frequency_Case || 0), 0);
       const totalDur = filtered.reduce((s, r) => s + (r.Duration_Hour || 0), 0);
       const mttr = totalFreq > 0 ? (totalDur / totalFreq) : 0;
 
-      document.getElementById('mtg-kpi-freq').textContent = `${Math.round(totalFreq).toLocaleString('id-ID')} CASE`;
-      document.getElementById('mtg-kpi-sub-freq').textContent = `Dari ${filtered.length.toLocaleString('id-ID')} log breakdown tercatat`;
-      document.getElementById('mtg-kpi-dur').textContent = `${totalDur.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} HOUR`;
-      document.getElementById('mtg-kpi-mttr').textContent = `Rata-rata MTTR: ${mttr.toFixed(1)} Jam / Case`;
-
       const clusterMap = {};
-      filtered.forEach(r => {
-        const key = r.Cluster || 'UNCLASSIFIED';
-        if (!clusterMap[key]) clusterMap[key] = { name: key, freq: 0, dur: 0, units: new Set() };
-        clusterMap[key].freq += r.Frequency_Case || 0;
-        clusterMap[key].dur += r.Duration_Hour || 0;
-        clusterMap[key].units.add(r.CodeNumber || r.Model);
-      });
-      const clusterList = Object.values(clusterMap).sort((a, b) =>
-        state.meetingSort === 'dur' ? (b.dur - a.dur) : (b.freq - a.freq)
-      );
-
-      if (clusterList.length > 0) {
-        const topCl = clusterList[0];
-        const sharePct = totalDur > 0 ? ((topCl.dur / totalDur) * 100).toFixed(1) : '0';
-        document.getElementById('mtg-kpi-top-cluster').textContent = topCl.name;
-        document.getElementById('mtg-kpi-top-cluster-stat').textContent =
-          `${Math.round(topCl.freq)} Case • ${topCl.dur.toFixed(1)} Hour (${sharePct}%)`;
-      } else {
-        document.getElementById('mtg-kpi-top-cluster').textContent = '-';
-        document.getElementById('mtg-kpi-top-cluster-stat').textContent = 'Tidak ada data pada rentang cut-off';
-      }
-
-      const clusterListEl = document.getElementById('mtg-cluster-pareto-list');
-      const maxClVal = Math.max(1, ...clusterList.map(c => state.meetingSort === 'dur' ? c.dur : c.freq));
-      clusterListEl.innerHTML = clusterList.length === 0
-        ? `<div class="text-center text-gray-400 text-xs py-10 font-ui">Tidak ada data pada tanggal cut-off ini.</div>`
-        : clusterList.map((c, idx) => {
-            const val = state.meetingSort === 'dur' ? c.dur : c.freq;
-            const pct = Math.min(100, (val / maxClVal) * 100);
-            const share = (state.meetingSort === 'dur' ? totalDur : totalFreq) > 0
-              ? ((val / (state.meetingSort === 'dur' ? totalDur : totalFreq)) * 100).toFixed(1)
-              : '0.0';
-            const isSelected = clusterFilter === c.name;
-            return `
-              <div onclick="selectMeetingClusterQuick('${c.name.replace(/'/g, "\\'")}')"
-                   class="p-2 rounded border cursor-pointer transition font-ui ${isSelected ? 'bg-amber-950/50 border-[#F5B800]' : 'bg-[#121212] border-gray-800 hover:border-gray-600'}">
-                <div class="flex items-center justify-between text-xs font-bold mb-1">
-                  <span class="text-gray-100 truncate pr-2">${idx + 1}. ${c.name}</span>
-                  <span class="text-[#F5B800] whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
-                </div>
-                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
-                  <div class="h-full ${state.meetingSort === 'dur' ? 'bar-orange-h' : 'bar-blue-h'}" style="width:${pct.toFixed(1)}%"></div>
-                </div>
-                <div class="text-[10px] text-gray-400 mt-1">${c.units.size} unit terdampak</div>
-              </div>
-            `;
-          }).join('');
-
+      const compMap = {};
       const unitMap = {};
+
       filtered.forEach(r => {
+        const clKey = r.Cluster || 'UNCLASSIFIED';
+        if (!clusterMap[clKey]) clusterMap[clKey] = { name: clKey, freq: 0, dur: 0, units: new Set() };
+        clusterMap[clKey].freq += r.Frequency_Case || 0;
+        clusterMap[clKey].dur += r.Duration_Hour || 0;
+        clusterMap[clKey].units.add(r.CodeNumber || r.Model);
+
+        const cmpKey = r.Component || 'OTHERS';
+        if (!compMap[cmpKey]) compMap[cmpKey] = { name: cmpKey, freq: 0, dur: 0, units: new Set(), sampleProblem: r.Problem || '-' };
+        compMap[cmpKey].freq += r.Frequency_Case || 0;
+        compMap[cmpKey].dur += r.Duration_Hour || 0;
+        compMap[cmpKey].units.add(r.CodeNumber || r.Model);
+        if (r.Problem && r.Problem !== '-') compMap[cmpKey].sampleProblem = r.Problem;
+
         const code = (r.CodeNumber || r.Model || 'UNKNOWN').trim();
         const model = (r.Model || 'UNKNOWN').trim();
         const uKey = `${code}||${model}`;
@@ -1728,20 +1969,100 @@
         const u = unitMap[uKey];
         u.freq += r.Frequency_Case || 0;
         u.dur += r.Duration_Hour || 0;
-        const cmp = r.Component || 'OTHERS';
-        u.compMap[cmp] = (u.compMap[cmp] || 0) + (state.meetingSort === 'dur' ? (r.Duration_Hour || 0) : (r.Frequency_Case || 0));
+        u.compMap[cmpKey] = (u.compMap[cmpKey] || 0) + (state.meetingSort === 'dur' ? (r.Duration_Hour || 0) : (r.Frequency_Case || 0));
         if ((r.DateISO || '') >= u.latestDate && r.Problem && r.Problem !== '-') {
           u.latestDate = r.DateISO;
           u.latestProblem = r.Problem;
         }
       });
 
+      const clusterList = Object.values(clusterMap).sort((a, b) =>
+        state.meetingSort === 'dur' ? (b.dur - a.dur) : (b.freq - a.freq)
+      );
+      const compList = Object.values(compMap).sort((a, b) =>
+        state.meetingSort === 'dur' ? (b.dur - a.dur) : (b.freq - a.freq)
+      );
       const unitList = Object.values(unitMap).sort((a, b) =>
         state.meetingSort === 'dur' ? (b.dur - a.dur || b.freq - a.freq) : (b.freq - a.freq || b.dur - a.dur)
       );
 
-      if (unitList.length > 0) {
-        const topU = unitList[0];
+      let rangeTxt = 'Semua Tanggal';
+      if (startDate && cutoffDate && startDate === cutoffDate) {
+        rangeTxt = `1 Hari Penuh (${cutoffDate})`;
+      } else if (startDate || cutoffDate) {
+        rangeTxt = `${startDate || 'Awal'} s/d ${cutoffDate || 'Sekarang'}`;
+      }
+
+      return {
+        startDate,
+        cutoffDate,
+        rangeTxt,
+        clusterFilter,
+        sectionFilter,
+        pitFilter,
+        searchUnit,
+        filtered,
+        totalFreq,
+        totalDur,
+        mttr,
+        clusterList,
+        compList,
+        unitList
+      };
+    }
+
+    function renderMeetingView() {
+      const data = getMeetingFilteredData();
+
+      const summaryTag = document.getElementById('meeting-cutoff-summary-tag');
+      if (summaryTag) {
+        summaryTag.textContent = `Cut-Off: ${data.rangeTxt} | ${data.clusterFilter} | ${data.sectionFilter} | PIT: ${data.pitFilter}`;
+      }
+
+      document.getElementById('mtg-kpi-freq').textContent = `${Math.round(data.totalFreq).toLocaleString('id-ID')} CASE`;
+      document.getElementById('mtg-kpi-sub-freq').textContent = `Dari ${data.filtered.length.toLocaleString('id-ID')} log breakdown tercatat`;
+      document.getElementById('mtg-kpi-dur').textContent = `${data.totalDur.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} HOUR`;
+      document.getElementById('mtg-kpi-mttr').textContent = `Rata-rata MTTR: ${data.mttr.toFixed(1)} Jam / Case`;
+
+      if (data.clusterList.length > 0) {
+        const topCl = data.clusterList[0];
+        const sharePct = data.totalDur > 0 ? ((topCl.dur / data.totalDur) * 100).toFixed(1) : '0';
+        document.getElementById('mtg-kpi-top-cluster').textContent = topCl.name;
+        document.getElementById('mtg-kpi-top-cluster-stat').textContent =
+          `${Math.round(topCl.freq)} Case • ${topCl.dur.toFixed(1)} Hour (${sharePct}%)`;
+      } else {
+        document.getElementById('mtg-kpi-top-cluster').textContent = '-';
+        document.getElementById('mtg-kpi-top-cluster-stat').textContent = 'Tidak ada data pada rentang cut-off';
+      }
+
+      const clusterListEl = document.getElementById('mtg-cluster-pareto-list');
+      const maxClVal = Math.max(1, ...data.clusterList.map(c => state.meetingSort === 'dur' ? c.dur : c.freq));
+      clusterListEl.innerHTML = data.clusterList.length === 0
+        ? `<div class="text-center text-gray-400 text-xs py-10 font-ui">Tidak ada data pada tanggal cut-off ini.</div>`
+        : data.clusterList.map((c, idx) => {
+            const val = state.meetingSort === 'dur' ? c.dur : c.freq;
+            const pct = Math.min(100, (val / maxClVal) * 100);
+            const share = (state.meetingSort === 'dur' ? data.totalDur : data.totalFreq) > 0
+              ? ((val / (state.meetingSort === 'dur' ? data.totalDur : data.totalFreq)) * 100).toFixed(1)
+              : '0.0';
+            const isSelected = data.clusterFilter === c.name;
+            return `
+              <div onclick="selectMeetingClusterQuick('${c.name.replace(/'/g, "\\'")}')"
+                   class="p-2 rounded border cursor-pointer transition font-ui ${isSelected ? 'bg-amber-950/50 border-[#F5B800]' : 'bg-[#121212] border-gray-800 hover:border-gray-600'}">
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                  <span class="text-gray-100 truncate pr-2">${idx + 1}. ${c.name}</span>
+                  <span class="text-[#F5B800] whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
+                  <div class="h-full ${state.meetingSort === 'dur' ? 'bar-orange-h' : 'bar-blue-h'}" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+                <div class="text-[10px] text-gray-400 mt-1">${c.units.size} unit terdampak</div>
+              </div>
+            `;
+          }).join('');
+
+      if (data.unitList.length > 0) {
+        const topU = data.unitList[0];
         document.getElementById('mtg-kpi-top-unit').textContent = `${topU.code} (${topU.model})`;
         document.getElementById('mtg-kpi-top-unit-stat').textContent =
           `${topU.cluster} • ${topU.dur.toFixed(1)} Hour (${Math.round(topU.freq)} Case)`;
@@ -1750,7 +2071,7 @@
         document.getElementById('mtg-kpi-top-unit-stat').textContent = '-';
       }
 
-      const top10Units = unitList.slice(0, 10);
+      const top10Units = data.unitList.slice(0, 10);
       const maxUnitVal = Math.max(1, ...top10Units.map(u => state.meetingSort === 'dur' ? u.dur : u.freq));
       const topUnitsChartEl = document.getElementById('mtg-top-units-chart');
       topUnitsChartEl.innerHTML = top10Units.length === 0
@@ -1783,13 +2104,13 @@
             `;
           }).join('');
 
-      document.getElementById('mtg-table-count').textContent = `Menampilkan ${Math.min(50, unitList.length)} dari ${unitList.length} unit`;
+      document.getElementById('mtg-table-count').textContent = `Menampilkan ${Math.min(50, data.unitList.length)} dari ${data.unitList.length} unit`;
       const tbody = document.getElementById('mtg-units-tbody');
-      tbody.innerHTML = unitList.length === 0
+      tbody.innerHTML = data.unitList.length === 0
         ? `<tr><td colspan="11" class="py-8 text-center text-gray-400">Tidak ada data unit untuk filter cut-off ini.</td></tr>`
-        : unitList.slice(0, 50).map((u, idx) => {
+        : data.unitList.slice(0, 50).map((u, idx) => {
             const topComp = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
-            const denom = state.meetingSort === 'dur' ? totalDur : totalFreq;
+            const denom = state.meetingSort === 'dur' ? data.totalDur : data.totalFreq;
             const numer = state.meetingSort === 'dur' ? u.dur : u.freq;
             const share = denom > 0 ? ((numer / denom) * 100).toFixed(1) : '0.0';
             const rankBadge = idx < 3
@@ -1813,6 +2134,470 @@
           }).join('');
     }
 
+    // =========================================================================
+    // TAB 6: KELOLA LAPORAN DIREKSI (PREVIEW, REVISI PROGRAM KERJA & EXPORT PPTX/PDF)
+    // =========================================================================
+    function openReportFromMeeting() {
+      switchTab('report');
+    }
+
+    function updateReportHeaderMeta() {
+      const titleVal = document.getElementById('rpt-custom-title')?.value || 'LAPORAN ANALISA PARETO BREAKDOWN & PROGRAM KERJA PLANT';
+      const authorVal = document.getElementById('rpt-author-input')?.value || 'Plant Engineering — MHU Project (PT. BSS)';
+      const s1Title = document.getElementById('rpt-slide1-title');
+      const s1Author = document.getElementById('rpt-slide1-author');
+      if (s1Title) s1Title.textContent = titleVal;
+      if (s1Author) s1Author.textContent = authorVal;
+    }
+
+    function buildAutoActionPlanRows(snap) {
+      const topComps = snap.compList.slice(0, 4);
+      const dueStr = snap.cutoffDate || new Date().toISOString().slice(0, 10);
+      const rows = topComps.map((c, idx) => {
+        const tpl = ACTION_PLAN_TEMPLATES[c.name] || {
+          rootCause: `Tingginya gangguan pada ${c.name} (${Math.round(c.freq)} case / ${c.dur.toFixed(1)} jam). Contoh temuan: ${c.sampleProblem}.`,
+          program: `1. Inspeksi menyeluruh komponen ${c.name} pada unit terdampak.\n2. Pemenuhan backlog sparepart & perbaikan saat jadwal PS.\n3. Monitoring harian oleh Group Leader.`,
+          pic: 'Plant Maintenance Supv'
+        };
+        return {
+          focus: `${c.name}\n(${Math.round(c.freq)} Case | ${c.dur.toFixed(1)} Hr)`,
+          rootCause: tpl.rootCause,
+          program: tpl.program,
+          pic: tpl.pic,
+          target: dueStr,
+          status: idx === 0 ? 'ON PROGRESS' : 'OPEN'
+        };
+      });
+
+      if (snap.unitList.length > 0) {
+        const topU = snap.unitList[0];
+        rows.push({
+          focus: `UNIT PRIORITAS #1:\n${topU.code} (${topU.model})`,
+          rootCause: `Kontributor downtime tertinggi (${topU.dur.toFixed(1)} Hr / ${Math.round(topU.freq)} Case). Problem: ${topU.latestProblem}.`,
+          program: `1. Joint inspection antara Plant Engineer & Foreman pada unit ${topU.code}.\n2. Pastikan unit RFU dengan reliability check sebelum rilis ke operasi.`,
+          pic: 'Plant Engineer & Foreman',
+          target: dueStr,
+          status: 'PRIORITY'
+        });
+      }
+      return rows;
+    }
+
+    function regenerateActionPlanFromData() {
+      if (!state.reportSnapshot) return;
+      state.reportActionRows = buildAutoActionPlanRows(state.reportSnapshot);
+      renderReportActionTable();
+    }
+
+    function addActionPlanRow() {
+      const dueStr = state.reportSnapshot?.cutoffDate || new Date().toISOString().slice(0, 10);
+      state.reportActionRows.push({
+        focus: 'KOMPARTMEN / UNIT BARU',
+        rootCause: 'Tuliskan temuan / akar masalah di sini...',
+        program: 'Tuliskan langkah program kerja / perbaikan di sini...',
+        pic: 'Plant Foreman',
+        target: dueStr,
+        status: 'OPEN'
+      });
+      renderReportActionTable();
+    }
+
+    function removeActionPlanRow(idx) {
+      state.reportActionRows.splice(idx, 1);
+      renderReportActionTable();
+    }
+
+    function updateActionRowField(idx, field, value) {
+      if (state.reportActionRows[idx]) {
+        state.reportActionRows[idx][field] = value;
+      }
+    }
+
+    function renderReportActionTable() {
+      const tbody = document.getElementById('rpt-action-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = state.reportActionRows.length === 0
+        ? `<tr><td colspan="8" class="py-6 text-center text-gray-400">Belum ada baris program kerja. Klik "+ Tambah Baris Program Kerja".</td></tr>`
+        : state.reportActionRows.map((row, idx) => `
+            <tr class="align-top hover:bg-white/5">
+              <td class="py-2 px-2.5 font-extrabold text-[#F5B800] print-dark-text">${idx + 1}</td>
+              <td class="py-1.5 px-2">
+                <textarea rows="3" oninput="updateActionRowField(${idx}, 'focus', this.value)"
+                          class="w-full p-1.5 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] font-bold text-amber-300 text-[11px] outline-none">${row.focus}</textarea>
+              </td>
+              <td class="py-1.5 px-2">
+                <textarea rows="3" oninput="updateActionRowField(${idx}, 'rootCause', this.value)"
+                          class="w-full p-1.5 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] text-gray-200 text-[11px] outline-none">${row.rootCause}</textarea>
+              </td>
+              <td class="py-1.5 px-2">
+                <textarea rows="3" oninput="updateActionRowField(${idx}, 'program', this.value)"
+                          class="w-full p-1.5 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] text-gray-100 text-[11px] outline-none">${row.program}</textarea>
+              </td>
+              <td class="py-1.5 px-2">
+                <input type="text" value="${row.pic.replace(/"/g, '&quot;')}" oninput="updateActionRowField(${idx}, 'pic', this.value)"
+                       class="w-full p-1.5 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] text-gray-200 text-[11px] outline-none" />
+              </td>
+              <td class="py-1.5 px-2">
+                <input type="text" value="${row.target.replace(/"/g, '&quot;')}" oninput="updateActionRowField(${idx}, 'target', this.value)"
+                       class="w-full p-1.5 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] text-gray-200 text-[11px] outline-none" />
+              </td>
+              <td class="py-1.5 px-2">
+                <input type="text" value="${row.status.replace(/"/g, '&quot;')}" oninput="updateActionRowField(${idx}, 'status', this.value)"
+                       class="w-full p-1.5 rounded bg-[#0E0E0E] border border-gray-700 focus:border-[#F5B800] font-bold text-emerald-300 text-[11px] outline-none" />
+              </td>
+              <td class="no-print py-2 px-2 text-center">
+                <button onclick="removeActionPlanRow(${idx})" title="Hapus Baris" class="text-red-400 hover:text-red-300 font-bold text-sm cursor-pointer">✕</button>
+              </td>
+            </tr>
+          `).join('');
+    }
+
+    function syncReportFromCutoff(forceResetNotes = false) {
+      const snap = getMeetingFilteredData();
+      state.reportSnapshot = snap;
+
+      const filterSummary = `Periode: ${snap.rangeTxt} | PIT: ${snap.pitFilter} | Cluster: ${snap.clusterFilter} | Section: ${snap.sectionFilter}`;
+      document.getElementById('rpt-active-filter-banner').textContent = filterSummary;
+      document.getElementById('rpt-slide1-period').textContent = filterSummary;
+      document.getElementById('rpt-slide2-tag').textContent = filterSummary;
+      updateReportHeaderMeta();
+
+      // KPIs Slide 1
+      document.getElementById('rpt-kpi-freq').textContent = `${Math.round(snap.totalFreq).toLocaleString('id-ID')} CASE`;
+      document.getElementById('rpt-kpi-unit-count').textContent = `${snap.unitList.length} unit terdampak`;
+      document.getElementById('rpt-kpi-dur').textContent = `${snap.totalDur.toFixed(1)} HOUR`;
+      document.getElementById('rpt-kpi-mttr').textContent = `MTTR: ${snap.mttr.toFixed(1)} Jam / Case`;
+
+      const topCl = snap.clusterList[0];
+      if (topCl) {
+        const clShare = snap.totalDur > 0 ? ((topCl.dur / snap.totalDur) * 100).toFixed(1) : '0.0';
+        document.getElementById('rpt-kpi-cluster').textContent = topCl.name;
+        document.getElementById('rpt-kpi-cluster-sub').textContent = `${topCl.dur.toFixed(1)} Hr | ${Math.round(topCl.freq)} Case (${clShare}%)`;
+      } else {
+        document.getElementById('rpt-kpi-cluster').textContent = '-';
+        document.getElementById('rpt-kpi-cluster-sub').textContent = 'Tidak ada data';
+      }
+
+      const topCmp = snap.compList[0];
+      if (topCmp) {
+        const cmpShare = snap.totalDur > 0 ? ((topCmp.dur / snap.totalDur) * 100).toFixed(1) : '0.0';
+        document.getElementById('rpt-kpi-comp').textContent = topCmp.name;
+        document.getElementById('rpt-kpi-comp-sub').textContent = `${topCmp.dur.toFixed(1)} Hr | ${Math.round(topCmp.freq)} Case (${cmpShare}%)`;
+      } else {
+        document.getElementById('rpt-kpi-comp').textContent = '-';
+        document.getElementById('rpt-kpi-comp-sub').textContent = 'Tidak ada data';
+      }
+
+      // Grafik 1: Clusters
+      const maxCl = Math.max(1, ...snap.clusterList.map(c => c.dur));
+      document.getElementById('rpt-chart-clusters').innerHTML = snap.clusterList.length === 0
+        ? `<div class="text-gray-400 py-4 text-center">Tidak ada data cluster pada cut-off ini.</div>`
+        : snap.clusterList.slice(0, 6).map((c, i) => {
+            const pct = Math.min(100, (c.dur / maxCl) * 100);
+            const share = snap.totalDur > 0 ? ((c.dur / snap.totalDur) * 100).toFixed(1) : '0.0';
+            return `
+              <div>
+                <div class="flex justify-between font-bold text-[11px] mb-0.5">
+                  <span class="text-gray-200 print-dark-text truncate pr-2">${i + 1}. ${c.name}</span>
+                  <span class="text-orange-300 print-dark-text whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
+                  <div class="h-full bar-orange-h" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      // Grafik 2: Components
+      const maxCmp = Math.max(1, ...snap.compList.map(c => c.dur));
+      document.getElementById('rpt-chart-components').innerHTML = snap.compList.length === 0
+        ? `<div class="text-gray-400 py-4 text-center">Tidak ada data kompartmen pada cut-off ini.</div>`
+        : snap.compList.slice(0, 6).map((c, i) => {
+            const pct = Math.min(100, (c.dur / maxCmp) * 100);
+            const share = snap.totalDur > 0 ? ((c.dur / snap.totalDur) * 100).toFixed(1) : '0.0';
+            return `
+              <div>
+                <div class="flex justify-between font-bold text-[11px] mb-0.5">
+                  <span class="text-gray-200 print-dark-text truncate pr-2">${i + 1}. ${c.name}</span>
+                  <span class="text-blue-300 print-dark-text whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
+                  <div class="h-full bar-blue-h" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      // Executive Notes Auto-draft
+      const notesEl = document.getElementById('rpt-exec-notes');
+      if (notesEl && (forceResetNotes || !notesEl.value.trim() || notesEl.dataset.autoGenerated === 'true')) {
+        const topU = snap.unitList[0];
+        const summaryLines = [
+          `• Pada periode cut-off ${snap.rangeTxt} (PIT: ${snap.pitFilter}), tercatat total ${Math.round(snap.totalFreq)} case breakdown dengan akumulasi durasi ${snap.totalDur.toFixed(1)} jam (MTTR ${snap.mttr.toFixed(1)} jam/case).`,
+          topCl ? `• Kontributor cluster terbesar adalah ${topCl.name} sebesar ${topCl.dur.toFixed(1)} jam (${Math.round(topCl.freq)} case), dengan dominasi gangguan pada kompartmen ${topCmp ? topCmp.name : '-'}.` : '',
+          topU ? `• Unit dengan downtime tertinggi adalah ${topU.code} (${topU.model}) sebesar ${topU.dur.toFixed(1)} jam (${Math.round(topU.freq)} case) dan menjadi prioritas utama program kerja perbaikan.` : ''
+        ].filter(Boolean).join('\n');
+        notesEl.value = summaryLines;
+        notesEl.dataset.autoGenerated = 'true';
+        notesEl.oninput = () => { notesEl.dataset.autoGenerated = 'false'; };
+      }
+
+      // Slide 2: Top 10 Units Chart & Table
+      const top10 = snap.unitList.slice(0, 10);
+      const maxU = Math.max(1, ...top10.map(u => u.dur));
+      document.getElementById('rpt-chart-top-units').innerHTML = top10.length === 0
+        ? `<div class="text-gray-400 py-6 text-center">Tidak ada data unit.</div>`
+        : top10.map((u, idx) => {
+            const pct = Math.min(100, (u.dur / maxU) * 100);
+            const topC = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            return `
+              <div>
+                <div class="flex justify-between text-[11px] font-bold mb-0.5">
+                  <span class="text-gray-100 print-dark-text">#${idx + 1} ${u.code} (${u.model}) — <span class="text-amber-400 print-dark-text">${topC}</span></span>
+                  <span class="text-orange-300 print-dark-text whitespace-nowrap">${u.dur.toFixed(1)} Hr | ${Math.round(u.freq)} Case</span>
+                </div>
+                <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
+                  <div class="h-full bar-orange-h" style="width:${pct.toFixed(1)}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      document.getElementById('rpt-slide2-tbody').innerHTML = top10.length === 0
+        ? `<tr><td colspan="5" class="py-6 text-center text-gray-400">Tidak ada data unit.</td></tr>`
+        : top10.map((u, idx) => {
+            const topC = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            return `
+              <tr>
+                <td class="py-1.5 px-2 font-extrabold text-[#F5B800] print-dark-text">#${idx + 1}</td>
+                <td class="py-1.5 px-2 font-bold text-white print-dark-text whitespace-nowrap">${u.code} <span class="text-gray-400 font-normal">(${u.model})</span></td>
+                <td class="py-1.5 px-2 text-right font-bold text-blue-300 print-dark-text">${Math.round(u.freq)}</td>
+                <td class="py-1.5 px-2 text-right font-bold text-orange-300 print-dark-text">${u.dur.toFixed(1)}</td>
+                <td class="py-1.5 px-2 text-gray-300 print-dark-text"><b>${topC}</b>: ${u.latestProblem}</td>
+              </tr>
+            `;
+          }).join('');
+
+      // Slide 3: Program Kerja
+      if (forceResetNotes || state.reportActionRows.length === 0) {
+        state.reportActionRows = buildAutoActionPlanRows(snap);
+      }
+      renderReportActionTable();
+    }
+
+    function exportReportToPPTX() {
+      if (typeof PptxGenJS === 'undefined') {
+        alert('Library PowerPoint sedang dimuat, silakan coba beberapa detik lagi atau gunakan tombol Print / Simpan PDF.');
+        return;
+      }
+      if (!state.reportSnapshot) syncReportFromCutoff(false);
+
+      const snap = state.reportSnapshot;
+      const pptx = new PptxGenJS();
+      pptx.layout = 'LAYOUT_16x9';
+      pptx.author = document.getElementById('rpt-author-input')?.value || 'Plant Engineering MHU';
+      pptx.subject = 'Pareto Breakdown & Action Plan Report';
+
+      const reportTitle = document.getElementById('rpt-custom-title')?.value || 'LAPORAN ANALISA PARETO BREAKDOWN & PROGRAM KERJA PLANT';
+      const authorText = document.getElementById('rpt-author-input')?.value || 'Plant Engineering — MHU Project (PT. BSS)';
+      const execNotes = document.getElementById('rpt-exec-notes')?.value || '';
+      const filterSubtitle = `Cut-Off: ${snap.rangeTxt}  |  PIT: ${snap.pitFilter}  |  Cluster: ${snap.clusterFilter}  |  Section: ${snap.sectionFilter}`;
+
+      const BG_DARK = '111111';
+      const CARD_DARK = '1C1C1C';
+      const GOLD = 'F5B800';
+      const ORANGE = 'E87424';
+      const BLUE = '3B73D9';
+
+      // -------------------- SLIDE 1 --------------------
+      const s1 = pptx.addSlide();
+      s1.background = { color: BG_DARK };
+      s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.85, fill: { color: GOLD } });
+      s1.addText(reportTitle, { x: 0.35, y: 0.1, w: 9.2, h: 0.4, fontSize: 16, bold: true, color: '090909' });
+      s1.addText(filterSubtitle, { x: 0.35, y: 0.48, w: 9.2, h: 0.28, fontSize: 10, bold: true, color: '222222' });
+      s1.addText('MHU PROJECT\nPT. BINA SARANA SUKSES', { x: 9.8, y: 0.12, w: 3.2, h: 0.6, fontSize: 11, bold: true, align: 'right', color: '090909' });
+
+      // KPI Cards
+      const topCl = snap.clusterList[0];
+      const topCmp = snap.compList[0];
+      const kpis = [
+        { label: 'TOTAL FREQUENCY', val: `${Math.round(snap.totalFreq)} CASE`, sub: `${snap.unitList.length} Unit Terdampak`, accent: GOLD },
+        { label: 'TOTAL DURATION', val: `${snap.totalDur.toFixed(1)} HOUR`, sub: `MTTR: ${snap.mttr.toFixed(1)} Jam / Case`, accent: ORANGE },
+        { label: 'CLUSTER PARETO #1', val: topCl ? topCl.name : '-', sub: topCl ? `${topCl.dur.toFixed(1)} Hr | ${Math.round(topCl.freq)} Case` : '-', accent: BLUE },
+        { label: 'KOMPARTMEN #1', val: topCmp ? topCmp.name : '-', sub: topCmp ? `${topCmp.dur.toFixed(1)} Hr | ${Math.round(topCmp.freq)} Case` : '-', accent: 'DC2626' }
+      ];
+      kpis.forEach((k, i) => {
+        const x = 0.35 + i * 3.2;
+        s1.addShape(pptx.ShapeType.rect, { x, y: 1.05, w: 3.02, h: 1.15, fill: { color: CARD_DARK }, line: { color: '333333', pt: 1 } });
+        s1.addShape(pptx.ShapeType.rect, { x, y: 1.05, w: 0.08, h: 1.15, fill: { color: k.accent } });
+        s1.addText(k.label, { x: x + 0.16, y: 1.12, w: 2.75, h: 0.24, fontSize: 9, bold: true, color: 'A3A3A3' });
+        s1.addText(k.val, { x: x + 0.16, y: 1.38, w: 2.75, h: 0.42, fontSize: i >= 2 ? 13 : 18, bold: true, color: k.accent });
+        s1.addText(k.sub, { x: x + 0.16, y: 1.84, w: 2.75, h: 0.26, fontSize: 9.5, color: 'D4D4D8' });
+      });
+
+      // Native PowerPoint Bar Charts (Cluster & Component)
+      const topClusters = snap.clusterList.slice(0, 5);
+      if (topClusters.length > 0) {
+        s1.addChart(pptx.ChartType.bar, [{
+          name: 'Duration (Hour)',
+          labels: topClusters.map(c => c.name.replace('MINING - ', '')),
+          values: topClusters.map(c => Number(c.dur.toFixed(1)))
+        }], {
+          x: 0.35, y: 2.38, w: 6.15, h: 3.2,
+          barDir: 'bar',
+          chartColors: [ORANGE],
+          showTitle: true,
+          title: 'PARETO CLUSTER BY DURATION (HOUR)',
+          titleColor: GOLD,
+          titleFontSize: 11,
+          catAxisLabelColor: 'E5E7EB',
+          catAxisLabelFontSize: 9,
+          valAxisLabelColor: '9CA3AF',
+          valAxisLabelFontSize: 8,
+          showValue: true,
+          dataLabelColor: 'FFFFFF',
+          dataLabelFontSize: 9,
+          showLegend: false
+        });
+      }
+
+      const topComps = snap.compList.slice(0, 5);
+      if (topComps.length > 0) {
+        s1.addChart(pptx.ChartType.bar, [{
+          name: 'Duration (Hour)',
+          labels: topComps.map(c => c.name),
+          values: topComps.map(c => Number(c.dur.toFixed(1)))
+        }], {
+          x: 6.8, y: 2.38, w: 6.18, h: 3.2,
+          barDir: 'bar',
+          chartColors: [BLUE],
+          showTitle: true,
+          title: 'PARETO KOMPARTMEN BY DURATION (HOUR)',
+          titleColor: GOLD,
+          titleFontSize: 11,
+          catAxisLabelColor: 'E5E7EB',
+          catAxisLabelFontSize: 9,
+          valAxisLabelColor: '9CA3AF',
+          valAxisLabelFontSize: 8,
+          showValue: true,
+          dataLabelColor: 'FFFFFF',
+          dataLabelFontSize: 9,
+          showLegend: false
+        });
+      }
+
+      // Executive Notes Box
+      s1.addShape(pptx.ShapeType.rect, { x: 0.35, y: 5.72, w: 12.63, h: 1.45, fill: { color: CARD_DARK }, line: { color: GOLD, pt: 1 } });
+      s1.addText('EXECUTIVE HIGHLIGHT:', { x: 0.5, y: 5.78, w: 12.2, h: 0.25, fontSize: 10, bold: true, color: GOLD });
+      s1.addText(execNotes, { x: 0.5, y: 6.04, w: 12.2, h: 1.05, fontSize: 10, color: 'F3F4F6', valign: 'top' });
+
+      // -------------------- SLIDE 2 --------------------
+      const s2 = pptx.addSlide();
+      s2.background = { color: BG_DARK };
+      s2.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.78, fill: { color: GOLD } });
+      s2.addText('TOP 10 UNIT PARETO TERTINGGI (CODE NUMBER & KONTRIBUSI DOWNTIME)', { x: 0.35, y: 0.12, w: 12.5, h: 0.35, fontSize: 16, bold: true, color: '090909' });
+      s2.addText(filterSubtitle, { x: 0.35, y: 0.45, w: 12.5, h: 0.25, fontSize: 10, bold: true, color: '222222' });
+
+      const top10 = snap.unitList.slice(0, 10);
+      if (top10.length > 0) {
+        s2.addChart(pptx.ChartType.bar, [{
+          name: 'Duration (Hour)',
+          labels: top10.map(u => `${u.code} (${u.model})`),
+          values: top10.map(u => Number(u.dur.toFixed(1)))
+        }], {
+          x: 0.35, y: 0.98, w: 6.1, h: 6.1,
+          barDir: 'bar',
+          chartColors: [ORANGE],
+          showTitle: true,
+          title: 'TOP 10 UNIT BY DURATION (HOUR)',
+          titleColor: GOLD,
+          titleFontSize: 11,
+          catAxisLabelColor: 'E5E7EB',
+          catAxisLabelFontSize: 9,
+          valAxisLabelColor: '9CA3AF',
+          valAxisLabelFontSize: 8,
+          showValue: true,
+          dataLabelColor: 'FFFFFF',
+          dataLabelFontSize: 9,
+          showLegend: false
+        });
+      }
+
+      const unitTableRows = [
+        [
+          { text: 'RK', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'UNIT (MODEL)', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'CASE', options: { bold: true, fill: GOLD, color: '090909', align: 'right' } },
+          { text: 'HOUR', options: { bold: true, fill: GOLD, color: '090909', align: 'right' } },
+          { text: 'KOMPARTMEN & PROBLEM', options: { bold: true, fill: GOLD, color: '090909' } }
+        ],
+        ...top10.map((u, idx) => {
+          const topC = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+          const rowFill = idx % 2 === 0 ? '181818' : '222222';
+          return [
+            { text: `#${idx + 1}`, options: { bold: true, fill: rowFill, color: GOLD } },
+            { text: `${u.code} (${u.model})`, options: { bold: true, fill: rowFill, color: 'FFFFFF' } },
+            { text: `${Math.round(u.freq)}`, options: { fill: rowFill, color: '93C5FD', align: 'right' } },
+            { text: `${u.dur.toFixed(1)}`, options: { bold: true, fill: rowFill, color: 'FDBA74', align: 'right' } },
+            { text: `${topC}: ${u.latestProblem}`, options: { fill: rowFill, color: 'E5E7EB' } }
+          ];
+        })
+      ];
+
+      s2.addTable(unitTableRows, {
+        x: 6.65, y: 0.98, w: 6.33,
+        fontSize: 8.5,
+        border: { color: '333333', pt: 0.75 },
+        colW: [0.45, 1.65, 0.55, 0.65, 3.03]
+      });
+
+      // -------------------- SLIDE 3 --------------------
+      const s3 = pptx.addSlide();
+      s3.background = { color: BG_DARK };
+      s3.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.78, fill: { color: GOLD } });
+      s3.addText('PROGRAM KERJA PENURUNAN CASE & DURASI BREAKDOWN', { x: 0.35, y: 0.12, w: 12.5, h: 0.35, fontSize: 16, bold: true, color: '090909' });
+      s3.addText(`${filterSubtitle}  •  ${authorText}`, { x: 0.35, y: 0.45, w: 12.5, h: 0.25, fontSize: 9.5, bold: true, color: '222222' });
+
+      const actionTableRows = [
+        [
+          { text: 'NO', options: { bold: true, fill: GOLD, color: '090909', align: 'center' } },
+          { text: 'FOKUS KOMPARTMEN / UNIT', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'TEMUAN & ROOT CAUSE', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'PROGRAM KERJA / ACTION PLAN', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'PIC', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'TARGET', options: { bold: true, fill: GOLD, color: '090909' } },
+          { text: 'STATUS', options: { bold: true, fill: GOLD, color: '090909' } }
+        ],
+        ...state.reportActionRows.map((r, idx) => {
+          const rowFill = idx % 2 === 0 ? '181818' : '222222';
+          return [
+            { text: `${idx + 1}`, options: { bold: true, fill: rowFill, color: GOLD, align: 'center' } },
+            { text: r.focus, options: { bold: true, fill: rowFill, color: 'FDE68A' } },
+            { text: r.rootCause, options: { fill: rowFill, color: 'E5E7EB' } },
+            { text: r.program, options: { fill: rowFill, color: 'FFFFFF' } },
+            { text: r.pic, options: { fill: rowFill, color: 'D4D4D8' } },
+            { text: r.target, options: { fill: rowFill, color: 'D4D4D8' } },
+            { text: r.status, options: { bold: true, fill: rowFill, color: '6EE7B7' } }
+          ];
+        })
+      ];
+
+      s3.addTable(actionTableRows, {
+        x: 0.35, y: 0.98, w: 12.63,
+        fontSize: 8.5,
+        border: { color: '333333', pt: 0.75 },
+        colW: [0.45, 2.05, 2.85, 3.88, 1.35, 1.05, 1.0]
+      });
+
+      const fileTag = (snap.cutoffDate || 'CUTOFF').replace(/[^0-9-]/g, '');
+      const pitTag = (snap.pitFilter || 'ALL').replace(/[^A-Z0-9]/gi, '');
+      pptx.writeFile({ fileName: `Laporan_Pareto_MHU_${pitTag}_${fileTag}.pptx` });
+    }
+
+    // =========================================================================
+    // TOOLTIP & MAIN OVERVIEW CHARTS
+    // =========================================================================
     function showTooltip(evt, title, rows) {
       const tt = document.getElementById('chart-tooltip');
       const hdr = document.getElementById('tt-header');
@@ -2100,9 +2885,8 @@
       renderGroupedBarChart('chart-subcomponent-freq', filtered, 'freq', 'CASE', 'bar-blue-v', 'subcomponent');
       renderGroupedBarChart('chart-subcomponent-dur', filtered, 'dur', 'HOUR', 'bar-orange-v', 'subcomponent');
 
-      if (state.activeTab === 'meeting') {
-        renderMeetingView();
-      }
+      if (state.activeTab === 'meeting') renderMeetingView();
+      if (state.activeTab === 'report') syncReportFromCutoff(false);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
