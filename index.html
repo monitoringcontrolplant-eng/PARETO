@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PARETO DASHBOARD - MHU PROJECT | PT. BINA SARANA SUKSES</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070707;
+      --panel-bg: #171717;
+      --panel-grad-top: #262626;
+      --panel-grad-bot: #121212;
+      --gold: #F5B800;
+      --gold-bright: #FFC800;
+      --blue-bar: #3B73D9;
+      --blue-bar-top: #5C95F5;
+      --orange-bar: #E87424;
+      --orange-bar-top: #FF9447;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #F3F4F6;
+      font-family: 'Barlow Condensed', 'Inter', sans-serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-ui {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .panel-card {
+      background: linear-gradient(180deg, var(--panel-grad-top) 0%, var(--panel-grad-bot) 100%);
+      border: 1px solid #2C2C2C;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .gold-header-bar {
+      background: linear-gradient(180deg, #FFD000 0%, #E5A800 100%);
+      color: #090909;
+    }
+
+    .bar-blue-v {
+      background: linear-gradient(180deg, #5B92F5 0%, #2C62C7 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 2px 0 4px rgba(0,0,0,0.45);
+    }
+
+    .bar-orange-v {
+      background: linear-gradient(180deg, #FF9142 0%, #D96214 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 2px 0 4px rgba(0,0,0,0.45);
+    }
+
+    .bar-blue-h {
+      background: linear-gradient(90deg, #2C62C7 0%, #5B92F5 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .bar-orange-h {
+      background: linear-gradient(90deg, #D96214 0%, #FF9142 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .slicer-btn {
+      transition: all 0.14s ease;
+    }
+    .slicer-btn:hover {
+      filter: brightness(1.08);
+    }
+    .slicer-active {
+      background-color: #FFFFFF !important;
+      color: #090909 !important;
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1px #000;
+    }
+    .slicer-inactive {
+      background-color: #B4B4B4;
+      color: #141414;
+      font-weight: 700;
+    }
+
+    /* Custom Scrollbar for wide drilldown charts on small screens */
+    ::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111111;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3B3B3B;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #F5B800;
+    }
+
+    .vertical-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP UTILITY BAR (Subtle Data Controls & View Tabs) -->
+  <div class="bg-[#101010] border-b border-[#262626] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-ui">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black">
+        1. OVERVIEW (CLUSTER & MODEL)
+      </button>
+      <button onclick="switchTab('component')" id="tab-component" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E]">
+        2. DRILLDOWN: COMPONENT
+      </button>
+      <button onclick="switchTab('subcomponent')" id="tab-subcomponent" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E]">
+        3. DRILLDOWN: SUB-COMPONENT
+      </button>
+      <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E]">
+        ALL PAGES (FULL VIEW)
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span id="active-filter-badge" class="hidden sm:inline-block text-[11px] text-amber-400 bg-amber-950/50 border border-amber-700/40 px-2.5 py-0.5 rounded">
+        Filter: 2026 | NOV | MTD
+      </span>
+      <button onclick="syncFromGoogleSheet(true)" id="btn-sync-sheet" title="Sinkronisasi langsung dari Google Sheets" class="px-2.5 py-1 rounded bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1 transition cursor-pointer">
+        <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        <span id="sync-btn-label">Sync Sheet</span>
+      </button>
+      <button onclick="openDataModal()" class="px-2.5 py-1 rounded bg-[#232323] hover:bg-[#323232] text-[#F5B800] border border-[#F5B800]/40 font-semibold flex items-center gap-1.5 transition cursor-pointer">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+        </svg>
+        Upload CSV / Data
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN INDUSTRIAL HEADER -->
+  <header class="px-3 pt-2.5 pb-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+      
+      <!-- LEFT BRANDING: PARETO DASHBOARD -->
+      <div class="lg:col-span-5 flex items-center gap-3">
+        <!-- Custom SVG Monitor Analytics Icon -->
+        <div class="shrink-0 w-16 h-14 sm:w-20 sm:h-16 flex items-center justify-center">
+          <svg viewBox="0 0 96 80" class="w-full h-full">
+            <rect x="4" y="4" width="88" height="58" rx="5" fill="#0B0B0B" stroke="#F5B800" stroke-width="4.5"/>
+            <line x1="4" y1="53" x2="92" y2="53" stroke="#F5B800" stroke-width="3"/>
+            <rect x="40" y="62" width="16" height="9" fill="#F5B800"/>
+            <rect x="26" y="71" width="44" height="5" rx="2" fill="#F5B800"/>
+            <!-- Mini charts inside monitor -->
+            <rect x="13" y="13" width="20" height="12" rx="1.5" stroke="#F5B800" stroke-width="2" fill="none"/>
+            <polyline points="15,22 20,17 24,20 31,15" fill="none" stroke="#F5B800" stroke-width="2"/>
+            <line x1="13" y1="32" x2="33" y2="32" stroke="#F5B800" stroke-width="2.5"/>
+            <line x1="13" y1="38" x2="29" y2="38" stroke="#F5B800" stroke-width="2.5"/>
+            <line x1="13" y1="44" x2="33" y2="44" stroke="#F5B800" stroke-width="2.5"/>
+            <!-- Magnifying glass -->
+            <circle cx="48" cy="24" r="8" stroke="#F5B800" stroke-width="2.5" fill="none"/>
+            <line x1="54" y1="30" x2="61" y2="37" stroke="#F5B800" stroke-width="3" stroke-linecap="round"/>
+            <polyline points="43,26 46,22 49,25 53,20" fill="none" stroke="#F5B800" stroke-width="1.8"/>
+            <!-- Mini bar chart right -->
+            <rect x="66" y="22" width="4" height="18" fill="#F5B800"/>
+            <rect x="72" y="16" width="4" height="24" fill="#F5B800"/>
+            <rect x="78" y="26" width="4" height="14" fill="#F5B800"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-3xl sm:text-4xl xl:text-[42px] font-extrabold tracking-wide text-[#F5B800] leading-none">
+            PARETO DASHBOARD
+          </h1>
+          <p class="text-sm sm:text-base font-bold tracking-wider text-[#F5B800]/95 mt-0.5">
+            DESIGN BY PLANT ENGINEER
+          </p>
+        </div>
+      </div>
+
+      <!-- CENTER DETAIL & YTD / MTD / WTD TOGGLES -->
+      <div class="lg:col-span-3 flex flex-col items-center">
+        <div class="w-full max-w-[310px] gold-header-bar text-center font-extrabold text-lg sm:text-xl tracking-wider py-0.5 shadow">
+          DETAIL
+        </div>
+        <div class="w-full max-w-[310px] grid grid-cols-3 gap-2.5 mt-2">
+          <button onclick="setPeriod('YTD')" id="btn-YTD" class="period-btn py-1 text-center font-extrabold text-lg sm:text-xl tracking-wider transition cursor-pointer bg-[#F5B800] text-black">
+            YTD
+          </button>
+          <button onclick="setPeriod('MTD')" id="btn-MTD" class="period-btn py-1 text-center font-extrabold text-lg sm:text-xl tracking-wider transition cursor-pointer bg-[#080808] text-[#F5B800] border border-[#F5B800]/40">
+            MTD
+          </button>
+          <button onclick="setPeriod('WTD')" id="btn-WTD" class="period-btn py-1 text-center font-extrabold text-lg sm:text-xl tracking-wider transition cursor-pointer bg-[#F5B800] text-black">
+            WTD
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT PROJECT BADGE: MBL PROJECT -->
+      <div class="lg:col-span-4 flex items-center justify-start lg:justify-end">
+        <div class="w-full lg:w-auto flex items-stretch border-2 border-[#F5B800] bg-[#F5B800]">
+          <!-- Engineer Helmet + Gear Icon -->
+          <div class="bg-[#F5B800] px-2.5 py-1 flex items-center justify-center border-r-2 border-black/20">
+            <svg viewBox="0 0 80 76" class="w-14 h-14 sm:w-16 sm:h-16">
+              <!-- Hard Hat -->
+              <path d="M20 26 C20 13, 52 13, 52 26 Z" fill="none" stroke="#0A0A0A" stroke-width="3.2"/>
+              <path d="M31 15 L31 25 M41 15 L41 25" stroke="#0A0A0A" stroke-width="2.5"/>
+              <line x1="15" y1="27" x2="57" y2="27" stroke="#0A0A0A" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- Face & Shoulders -->
+              <path d="M24 28 C24 39, 48 39, 48 28" fill="none" stroke="#0A0A0A" stroke-width="3"/>
+              <path d="M12 68 L12 52 C12 45, 22 42, 36 42 C46 42, 53 44, 56 48" fill="none" stroke="#0A0A0A" stroke-width="3.2"/>
+              <polyline points="27,43 36,55 45,43" fill="none" stroke="#0A0A0A" stroke-width="2.8"/>
+              <line x1="25" y1="45" x2="25" y2="68" stroke="#0A0A0A" stroke-width="2.8"/>
+              <line x1="47" y1="45" x2="47" y2="68" stroke="#0A0A0A" stroke-width="2.8"/>
+              <!-- Gear bottom right -->
+              <circle cx="62" cy="56" r="8" fill="#F5B800" stroke="#0A0A0A" stroke-width="3"/>
+              <circle cx="62" cy="56" r="3" fill="#0A0A0A"/>
+              <path d="M62 44 V47 M62 65 V68 M50 56 H53 M71 56 H74 M53.5 47.5 L55.8 49.8 M68.2 62.2 L70.5 64.5 M70.5 47.5 L68.2 49.8 M55.8 62.2 L53.5 64.5" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <!-- MBL PROJECT Text Block -->
+          <div class="px-4 py-1 flex flex-col justify-center text-center flex-1">
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#080808] tracking-wide leading-none">
+              MBL PROJECT
+            </div>
+            <div class="border-t-2 border-[#080808] mt-1 pt-0.5 text-xs sm:text-sm font-extrabold text-[#080808] tracking-wider">
+              PT. BINA SARANA SUKSES
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SIGNATURE YELLOW DIVIDER BAR WITH CENTER DOWN-TRIANGLE -->
+    <div class="relative mt-2 mb-1">
+      <div class="h-2.5 w-full bg-[#F5B800]"></div>
+      <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[12px] border-t-[#F5B800] mx-auto"></div>
+    </div>
+  </header>
+
+  <!-- MAIN DASHBOARD CONTENT CONTAINER -->
+  <main class="flex-1 px-3 pb-4 space-y-3">
+
+    <!-- ==================== VIEW 1: OVERVIEW (PAGE 1) ==================== -->
+    <section id="section-overview" class="space-y-3">
+      
+      <!-- TOP ROW: LEFT SLICER & KPIs | CENTER WEEKLY BAR | RIGHT SUMMARY PIE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        
+        <!-- LEFT SIDEBAR (2 cols on xl, 3 on lg) -->
+        <div class="lg:col-span-3 xl:col-span-2 flex flex-col justify-between gap-2.5">
+          
+          <!-- YEAR & MONTH SLICER BOX -->
+          <div class="bg-[#181818] border border-[#333333] shadow-lg">
+            <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-xs font-extrabold tracking-wide">
+              <div class="flex items-center gap-4">
+                <span>YEAR</span>
+                <span>MONTH</span>
+              </div>
+              <button onclick="resetFilters()" title="Reset Semua Filter" class="hover:bg-black/15 p-0.5 rounded transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                </svg>
+              </button>
+            </div>
+            
+            <div class="p-1.5 grid grid-cols-12 gap-1.5 bg-[#202020]">
+              <!-- Years Column -->
+              <div class="col-span-4 flex flex-col gap-1" id="year-slicer-list">
+                <!-- Populated by JS -->
+              </div>
+              <!-- Months Grid (3 cols x 4 rows) -->
+              <div class="col-span-8 grid grid-cols-3 gap-1" id="month-slicer-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- PIT (KOLOM H) & SECTION (KOLOM A) SLICERS -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <!-- PIT SLICER (KOLOM H) -->
+            <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
+              <div class="gold-header-bar px-2 py-0.5 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
+                <span>PIT <span class="opacity-75 font-semibold">(COL H)</span></span>
+                <button onclick="clearPitFilter()" title="Reset PIT (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
+              </div>
+              <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1 bg-[#202020] max-h-[115px] overflow-y-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- SECTION SLICER (KOLOM A) -->
+            <div class="bg-[#181818] border border-[#333333] shadow-lg flex flex-col">
+              <div class="gold-header-bar px-2 py-0.5 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
+                <span>SECTION <span class="opacity-75 font-semibold">(COL A)</span></span>
+                <button onclick="clearSectionFilter()" title="Reset SECTION (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
+              </div>
+              <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1 bg-[#202020] max-h-[115px] overflow-y-auto">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI CARD 1: TOTAL FREQUENCY BUS -->
+          <div class="border border-[#383838] shadow-lg overflow-hidden">
+            <div class="bg-[#111111] text-white text-center py-1 text-xs sm:text-sm font-bold tracking-wider border-b border-[#2B2B2B]">
+              TOTAL FREQUENCY BUS
+            </div>
+            <div class="gold-header-bar py-3 px-2 text-center">
+              <div id="kpi-frequency" class="text-2xl sm:text-3xl font-extrabold text-[#080808] tracking-wide">
+                2074 CASE
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI CARD 2: TOTAL DURATION BUS -->
+          <div class="border border-[#383838] shadow-lg overflow-hidden">
+            <div class="bg-[#111111] text-white text-center py-1 text-xs sm:text-sm font-bold tracking-wider border-b border-[#2B2B2B]">
+              TOTAL DURATION BUS
+            </div>
+            <div class="gold-header-bar py-3 px-2 text-center">
+              <div id="kpi-duration" class="text-2xl sm:text-3xl font-extrabold text-[#080808] tracking-wide">
+                14304 HOUR
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- CENTER PANEL: FREQUENCY & DURATION BUS WEEKLY HORIZONTAL BAR CHART -->
+        <div class="lg:col-span-5 xl:col-span-6 panel-card p-3 flex flex-col justify-between">
+          <div class="text-center">
+            <h2 id="title-weekly-chart" class="text-lg sm:text-xl font-extrabold tracking-wider text-white">
+              FREQUENCY & DURATION BUS MTD
+            </h2>
+          </div>
+
+          <div id="weekly-chart-container" class="flex-1 flex flex-col justify-center my-2 min-h-[250px]">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: SUMMARY PIE CHART -->
+        <div class="lg:col-span-4 xl:col-span-4 panel-card flex flex-col overflow-hidden">
+          <div class="gold-header-bar text-center py-1 font-extrabold text-base sm:text-lg tracking-wider">
+            SUMMARY
+          </div>
+          <div class="p-2.5 flex-1 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <!-- SVG Pie Chart -->
+            <div class="w-full sm:w-[60%] flex items-center justify-center">
+              <svg id="summary-pie-svg" viewBox="0 0 320 320" class="w-full max-w-[275px] h-auto overflow-visible"></svg>
+            </div>
+            <!-- Component Legend -->
+            <div id="summary-pie-legend" class="w-full sm:w-[40%] flex flex-col gap-1 text-[10px] sm:text-[11px] font-bold tracking-wide">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- BOTTOM ROW: TOP 6 CLUSTER & TOP 3 MODEL (FREQUENCY vs DURATION) -->
+      <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        
+        <!-- BOTTOM LEFT: BY FREQUENCY -->
+        <div class="panel-card p-2.5 flex flex-col">
+          <h3 id="title-cm-freq" class="text-center text-base sm:text-lg font-extrabold tracking-wider text-white mb-1">
+            TOP 6 CLUSTER & TOP 3 MODEL BUS MTD BY FREQUENCY
+          </h3>
+          <div id="chart-cluster-model-freq" class="w-full overflow-x-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- BOTTOM RIGHT: BY DURATION -->
+        <div class="panel-card p-2.5 flex flex-col">
+          <h3 id="title-cm-dur" class="text-center text-base sm:text-lg font-extrabold tracking-wider text-white mb-1">
+            TOP 6 CLUSTER & TOP 3 MODEL BUS MTD BY DURATION
+          </h3>
+          <div id="chart-cluster-model-dur" class="w-full overflow-x-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 2: DRILLDOWN COMPONENT (PAGE 2) ==================== -->
+    <section id="section-component" class="hidden space-y-3">
+      
+      <!-- TOP FULL CHART: BY FREQUENCY -->
+      <div class="panel-card p-2.5">
+        <h3 id="title-cmc-freq" class="text-center text-base sm:text-lg font-extrabold tracking-wider text-white mb-1">
+          TOP 6 CLUSTER & TOP 3 MODEL & 3 COMPONENT BUS MTD BY FREQUENCY
+        </h3>
+        <div id="chart-component-freq" class="w-full overflow-x-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- BOTTOM FULL CHART: BY DURATION -->
+      <div class="panel-card p-2.5">
+        <h3 id="title-cmc-dur" class="text-center text-base sm:text-lg font-extrabold tracking-wider text-white mb-1">
+          TOP 6 CLUSTER & TOP 3 MODEL & 3 COMPONENT BUS MTD BY DURATION
+        </h3>
+        <div id="chart-component-dur" class="w-full overflow-x-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== VIEW 3: DRILLDOWN SUB-COMPONENT (PAGE 3) ==================== -->
+    <section id="section-subcomponent" class="hidden space-y-3">
+      
+      <!-- TOP FULL CHART: BY FREQUENCY -->
+      <div class="panel-card p-2.5">
+        <h3 id="title-cmsc-freq" class="text-center text-base sm:text-lg font-extrabold tracking-wider text-white mb-1">
+          TOP 6 CLUSTER & TOP 3 MODEL & 3 SUB COMPONENT BUS MTD BY FREQUENCY
+        </h3>
+        <div id="chart-subcomponent-freq" class="w-full overflow-x-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- BOTTOM FULL CHART: BY DURATION -->
+      <div class="panel-card p-2.5">
+        <h3 id="title-cmsc-dur" class="text-center text-base sm:text-lg font-extrabold tracking-wider text-white mb-1">
+          TOP 6 CLUSTER & TOP 3 MODEL & 3 SUB COMPONENT BUS MTD BY DURATION
+        </h3>
+        <div id="chart-subcomponent-dur" class="w-full overflow-x-auto">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FLOATING INTERACTIVE TOOLTIP -->
+  <div id="chart-tooltip" class="fixed pointer-events-none z-50 hidden bg-[#0D0D0D]/95 border border-[#F5B800] text-white px-3 py-2 rounded shadow-2xl text-xs font-ui max-w-xs">
+    <div id="tt-header" class="font-bold text-[#F5B800] border-b border-gray-700 pb-1 mb-1"></div>
+    <div id="tt-body" class="space-y-0.5 text-gray-200"></div>
+  </div>
+
+  <!-- DATA UPLOAD & TEMPLATE MODAL -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 font-ui">
+    <div class="bg-[#181818] border-2 border-[#F5B800] rounded-lg max-w-2xl w-full p-5 shadow-2xl text-gray-200 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-700 pb-3">
+        <h3 class="text-lg font-bold text-[#F5B800] flex items-center gap-2">
+          <span>⚙️ PEMETAAN KOLOM GOOGLE SHEETS (SHEET1) & UPLOAD CSV</span>
+        </h3>
+        <button onclick="closeDataModal()" class="text-gray-400 hover:text-white text-xl font-bold cursor-pointer">&times;</button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-sm">
+        <p class="text-gray-300 leading-relaxed text-xs sm:text-sm">
+          Dashboard ini mendukung <strong>ekspor CSV langsung dari Google Sheets Anda (Sheet1)</strong> tanpa perlu mengubah urutan kolom, serta format CSV ringkas.
+        </p>
+
+        <!-- Mapping Table -->
+        <div class="bg-[#101010] border border-gray-700 rounded overflow-hidden">
+          <div class="bg-[#232323] px-3 py-1.5 text-xs font-bold text-[#F5B800] border-b border-gray-700">
+            Pemetaan Otomatis Kolom Google Sheets (Sheet1) → Dashboard
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-1.5 p-3 text-[11px]">
+            <div><span class="text-amber-400 font-bold">Kolom A:</span> SECTION <span class="text-gray-400">(WHEEL, A2B, DT...)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom B:</span> CLUSTER <span class="text-gray-400">(HAULING OB...)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom D:</span> WEEK <span class="text-gray-400">(WEEK 1–5)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom E / F:</span> MONTH / BULAN</div>
+            <div><span class="text-amber-400 font-bold">Kolom G:</span> TAHUN <span class="text-gray-400">(2024–2026)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom H:</span> PIT <span class="text-gray-400">(BLP, STK...)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom I:</span> MODEL UNIT <span class="text-gray-400">(CMT 106...)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom W:</span> KOMPARTMEN <span class="text-gray-400">(Component)</span></div>
+            <div><span class="text-amber-400 font-bold">Kolom X:</span> SUB KOMPONEN</div>
+            <div class="col-span-2 sm:col-span-3"><span class="text-amber-400 font-bold">Kolom AA:</span> DURASI <span class="text-gray-400">(Otomatis konversi format HH:MM:SS seperti 171:38:00 menjadi jam)</span></div>
+          </div>
+        </div>
+
+        <div class="bg-amber-950/30 border border-amber-700/40 p-2.5 rounded text-xs text-amber-200">
+          <strong>Cara Ekspor dari Google Sheets:</strong> Buka file Spreadsheet Anda → Klik menu <b>File</b> → <b>Download</b> → <b>Comma Separated Values (.csv)</b> → Lalu unggah file tersebut di bawah ini.
+        </div>
+
+        <!-- LIVE GOOGLE SHEETS AUTO-SYNC PANEL -->
+        <div class="bg-[#121815] border border-emerald-600/40 p-3 rounded space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-emerald-400">🔗 KONEKSI OTOMATIS GOOGLE SHEETS (LIVE SYNC)</span>
+            <span id="live-sync-status" class="text-[11px] text-gray-400">Siap terhubung</span>
+          </div>
+
+          <div class="space-y-1">
+          <label class="block text-[11px] text-gray-300 font-semibold">Link / ID Google Sheets atau URL CSV Publik</label>
+          <input id="gsheet-url-input" type="text"
+                 value="https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv"
+                 class="w-full px-2.5 py-1.5 rounded bg-[#0B0E0C] border border-gray-700 focus:border-emerald-400 text-xs text-gray-100 outline-none" />
+        </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="flex items-center gap-2 text-gray-300 cursor-pointer">
+              <input type="checkbox" id="gsheet-autosync-toggle" checked class="accent-emerald-400 rounded cursor-pointer" />
+              <span>Otomatis ambil data saat dashboard dibuka</span>
+            </label>
+
+            <div class="flex items-center gap-1.5">
+              <span class="text-gray-400 text-[11px]">Auto-refresh:</span>
+              <select id="gsheet-interval-select" class="px-2 py-1 rounded bg-[#0B0E0C] border border-gray-700 text-xs text-gray-200 outline-none">
+                <option value="0">Manual saja</option>
+                <option value="300000" selected>Tiap 5 menit</option>
+                <option value="900000">Tiap 15 menit</option>
+                <option value="1800000">Tiap 30 menit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button onclick="saveAndSyncGoogleSheet()" class="px-3.5 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition cursor-pointer">
+              ⚡ Simpan & Tarik Data Sekarang
+            </button>
+            <span class="text-[11px] text-gray-400">
+              Syarat: Di Google Sheets klik <b>Share → Anyone with the link (Viewer)</b> atau <b>File → Share → Publish to web</b>.
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <label class="px-4 py-2 rounded bg-[#F5B800] hover:bg-[#FFD000] text-black font-bold transition cursor-pointer shadow">
+            ⬆ Upload CSV Google Sheets (.csv)
+            <input type="file" id="csv-file-input" accept=".csv" class="hidden" onchange="handleCSVUpload(event)" />
+          </label>
+
+          <button onclick="downloadCSVTemplate()" class="px-4 py-2 rounded bg-[#262626] hover:bg-[#333333] text-[#F5B800] border border-[#F5B800] font-semibold transition cursor-pointer">
+            ⬇ Download Template CSV (Format Sheet1)
+          </button>
+
+          <button onclick="restoreDefaultDataset()" class="px-3 py-2 rounded bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium transition cursor-pointer">
+            Reset Data Default
+          </button>
+        </div>
+
+        <div id="upload-status-msg" class="text-xs text-emerald-400 hidden font-medium"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & CONSTANTS
+    // =========================================================================
+    const YEARS = ['2024', '2025', '2026'];
+    const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+
+    const MONTH_NAME_MAP = {
+      '1': 'JAN', '01': 'JAN', 'JAN': 'JAN', 'JANUARY': 'JAN', 'JANUARI': 'JAN',
+      '2': 'FEB', '02': 'FEB', 'FEB': 'FEB', 'FEBRUARY': 'FEB', 'FEBRUARI': 'FEB',
+      '3': 'MAR', '03': 'MAR', 'MAR': 'MAR', 'MARCH': 'MAR', 'MARET': 'MAR',
+      '4': 'APR', '04': 'APR', 'APR': 'APR', 'APRIL': 'APR',
+      '5': 'MEI', '05': 'MEI', 'MEI': 'MEI', 'MAY': 'MEI',
+      '6': 'JUN', '06': 'JUN', 'JUN': 'JUN', 'JUNE': 'JUN', 'JUNI': 'JUN',
+      '7': 'JUL', '07': 'JUL', 'JUL': 'JUL', 'JULY': 'JUL', 'JULI': 'JUL',
+      '8': 'AGU', '08': 'AGU', 'AGU': 'AGU', 'AUG': 'AGU', 'AUGUST': 'AGU', 'AGUSTUS': 'AGU',
+      '9': 'SEP', '09': 'SEP', 'SEP': 'SEP', 'SEPTEMBER': 'SEP',
+      '10': 'OKT', 'OKT': 'OKT', 'OCT': 'OKT', 'OCTOBER': 'OKT', 'OKTOBER': 'OKT',
+      '11': 'NOV', 'NOV': 'NOV', 'NOVEMBER': 'NOV',
+      '12': 'DES', 'DES': 'DES', 'DEC': 'DES', 'DECEMBER': 'DES', 'DESEMBER': 'DES'
+    };
+
+    const COMPONENT_COLORS = {
+      'ENGINE': '#3B73D9',
+      'ELECTRICAL': '#F27927',
+      'ELECTRICAL SYSTEM': '#F27927',
+      'OPTIONAL ACCESSORIES': '#9CA3AF',
+      'BRAKE': '#FACC15',
+      'BRAKE SYSTEM': '#FACC15',
+      'UNDERCARRIAGE': '#38BDF8',
+      'SUSPENSION': '#65A30D',
+      'SUSPENSION SYSTEM': '#65A30D',
+      'CABIN & CHASSIS': '#1E40AF',
+      'ATTACHMENT & WORK EQUIPMENT': '#B45309',
+      'HYDRAULIC': '#57534E',
+      'HYDRAULIC SYSTEM': '#57534E',
+      'TRANSMISSION': '#A16207',
+      'STEERING': '#1D4ED8',
+      'STEERING SYSTEM': '#1D4ED8',
+      'AXLE & TRAVEL DRIVE': '#4D7C0F',
+      'CLUTCH': '#0369A1',
+      'AIR SYSTEM': '#0D9488',
+      'ACCIDENT': '#DC2626'
+    };
+
+    let state = {
+      year: 'ALL',
+      month: 'ALL',
+      period: 'MTD', // YTD, MTD, WTD
+      week: 'ALL',
+      selectedPits: [],     // Empty = ALL (Kolom H)
+      selectedSections: [], // Empty = ALL (Kolom A)
+      activeTab: 'overview',
+      selectedComponent: null,
+      records: [],
+      sheetSync: {
+        url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv',
+        autoOnLoad: true,
+        intervalMs: 300000,
+        lastSync: null
+      }
+    };
+
+    const STORAGE_KEY_SYNC = 'mbl_pareto_gsheet_sync_v2';
+    let autoRefreshTimer = null;
+
+    function loadSyncSettings() {
+      const defaultPubUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv';
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SYNC);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.sheetSync = { ...state.sheetSync, ...parsed };
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      if (!state.sheetSync.url || state.sheetSync.url.includes('/spreadsheets/d/1ktjjhTb0E8T9NttgEKQAAnyoB5aGZdM-TDwhwI1YWIQ/edit')) {
+        state.sheetSync.url = defaultPubUrl;
+      }
+      const urlInput = document.getElementById('gsheet-url-input');
+      const autoCheck = document.getElementById('gsheet-autosync-toggle');
+      const intervalSelect = document.getElementById('gsheet-interval-select');
+      if (urlInput) urlInput.value = state.sheetSync.url;
+      if (autoCheck) autoCheck.checked = Boolean(state.sheetSync.autoOnLoad);
+      if (intervalSelect) intervalSelect.value = String(state.sheetSync.intervalMs ?? 300000);
+    }
+
+    function saveSyncSettingsToStorage() {
+      const urlInput = document.getElementById('gsheet-url-input');
+      const autoCheck = document.getElementById('gsheet-autosync-toggle');
+      const intervalSelect = document.getElementById('gsheet-interval-select');
+      if (urlInput) state.sheetSync.url = urlInput.value.trim();
+      if (autoCheck) state.sheetSync.autoOnLoad = autoCheck.checked;
+      if (intervalSelect) state.sheetSync.intervalMs = Number(intervalSelect.value) || 0;
+      try {
+        localStorage.setItem(STORAGE_KEY_SYNC, JSON.stringify(state.sheetSync));
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+      setupAutoRefreshTimer();
+    }
+
+    function setupAutoRefreshTimer() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+      if (state.sheetSync.intervalMs > 0) {
+        autoRefreshTimer = setInterval(() => {
+          syncFromGoogleSheet(false);
+        }, state.sheetSync.intervalMs);
+      }
+    }
+
+    function buildGoogleSheetCsvUrls(rawInput) {
+      const trimmed = (rawInput || '').trim();
+      if (!trimmed) return [];
+      // Keep published CSV links intact without appending extra query parameters that can break some endpoints
+      if (trimmed.includes('/pub') || trimmed.includes('output=csv') || trimmed.includes('/gviz/tq?')) {
+        return [trimmed];
+      }
+      const matchId = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      const sheetId = matchId ? matchId[1] : (/^[a-zA-Z0-9-_]{20,}$/.test(trimmed) ? trimmed : null);
+      if (!sheetId) return [trimmed];
+
+      const gidMatch = trimmed.match(/[#&?]gid=([0-9]+)/);
+      const gid = gidMatch ? gidMatch[1] : '0';
+
+      return [
+        `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`,
+        `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&gid=${gid}`
+      ];
+    }
+
+    // Multi-line aware CSV tokenizer so quoted line breaks inside cells do not shift columns
+    function parseCSVRows(text, delimiter = ',') {
+      const rows = [];
+      let row = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          row.push(current.trim());
+          current = '';
+        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(current.trim());
+          if (row.some(cell => cell.length > 0)) {
+            rows.push(row);
+          }
+          row = [];
+          current = '';
+        } else if (ch === '\r' && !inQuotes) {
+          row.push(current.trim());
+          if (row.some(cell => cell.length > 0)) {
+            rows.push(row);
+          }
+          row = [];
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+
+      if (current.length > 0 || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell.length > 0)) {
+          rows.push(row);
+        }
+      }
+      return rows;
+    }
+
+    function normalizeHeaderName(name) {
+      return String(name || '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+    }
+
+    function findHeaderIndex(headers, aliases, fallbackIdx) {
+      for (const alias of aliases) {
+        const idx = headers.indexOf(normalizeHeaderName(alias));
+        if (idx !== -1) return idx;
+      }
+      return fallbackIdx;
+    }
+
+    function ingestCSVText(text, sourceLabel = 'Google Sheets') {
+      const rawText = String(text || '').replace(/^\uFEFF/, '');
+      const firstLine = rawText.split(/\r?\n/)[0] || '';
+      const firstLineUpper = firstLine.toUpperCase();
+
+      if (!rawText.trim()) throw new Error('Data CSV kosong.');
+      if (firstLineUpper.includes('<!DOCTYPE HTML') || firstLineUpper.includes('<HTML') || firstLineUpper.includes('SIGN IN')) {
+        throw new Error('Spreadsheet belum dibuka akses publik (Viewer / Publish to web).');
+      }
+
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const semiCount = (firstLine.match(/;/g) || []).length;
+      const delimiter = semiCount > commaCount ? ';' : ',';
+
+      const rows = parseCSVRows(rawText, delimiter);
+      if (rows.length < 2) throw new Error('Data CSV tidak memiliki baris data.');
+
+      const headerCols = rows[0].map(normalizeHeaderName);
+      const isSheet1Layout =
+        headerCols.length >= 24 ||
+        headerCols.includes('KOMPARTMEN') ||
+        headerCols.includes('MODEL UNIT') ||
+        headerCols.includes('SUB KOMPONEN');
+
+      const idxMap = {
+        section: findHeaderIndex(headerCols, ['SECTION'], 0),
+        cluster: findHeaderIndex(headerCols, ['CLUSTER'], 1),
+        week: findHeaderIndex(headerCols, ['WEEK', 'MINGGU'], 3),
+        month: findHeaderIndex(headerCols, ['MONTH'], 4),
+        bulan: findHeaderIndex(headerCols, ['BULAN'], 5),
+        tahun: findHeaderIndex(headerCols, ['TAHUN', 'YEAR'], 6),
+        pit: findHeaderIndex(headerCols, ['PIT'], 7),
+        model: findHeaderIndex(headerCols, ['MODEL UNIT', 'MODEL'], 8),
+        comp: findHeaderIndex(headerCols, ['KOMPARTMEN', 'COMPONENT', 'KOMPONEN'], 22),
+        sub: findHeaderIndex(headerCols, ['SUB KOMPONEN', 'SUBCOMPONENT', 'SUB COMPONENT'], 23),
+        durasi: findHeaderIndex(headerCols, ['DURASI', 'DURATION', 'TOTAL DURASI', 'BD DURATION'], 26)
+      };
+
+      const parsed = [];
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
+        if (cols.length < 9) continue;
+
+        if (isSheet1Layout) {
+          const clusterVal = (cols[idxMap.cluster] || '').toUpperCase().trim();
+          const modelVal = (cols[idxMap.model] || '').toUpperCase().trim();
+          if (!clusterVal && !modelVal) continue;
+
+          const yrVal = String(cols[idxMap.tahun] || '').trim() || '2026';
+          const moVal = normalizeMonth(cols[idxMap.month], cols[idxMap.bulan]);
+          const wkVal = normalizeWeek(cols[idxMap.week]);
+          const secVal = (cols[idxMap.section] || 'GENERAL').toUpperCase().trim();
+          const pitVal = (cols[idxMap.pit] || 'ALL').toUpperCase().trim();
+          const compVal = (cols[idxMap.comp] || 'OTHERS').toUpperCase().trim();
+          const subVal = (cols[idxMap.sub] || compVal).toUpperCase().trim();
+          const durHours = parseDurationToHours(cols[idxMap.durasi]);
+
+          parsed.push({
+            Year: yrVal,
+            Month: moVal,
+            Week: wkVal,
+            Pit: pitVal,
+            Section: secVal,
+            Cluster: clusterVal || 'UNCLASSIFIED',
+            Model: modelVal || 'UNKNOWN',
+            Component: compVal,
+            SubComponent: subVal,
+            Frequency_Case: 1,
+            Duration_Hour: durHours
+          });
+        } else {
+          parsed.push({
+            Year: String(cols[0] || '2026').trim(),
+            Month: normalizeMonth(cols[1], cols[1]),
+            Week: normalizeWeek(cols[2]),
+            Pit: 'BLP',
+            Section: 'WHEEL',
+            Cluster: (cols[3] || '').toUpperCase().trim(),
+            Model: (cols[4] || '').toUpperCase().trim(),
+            Component: (cols[5] || '').toUpperCase().trim(),
+            SubComponent: (cols[6] || '').toUpperCase().trim(),
+            Frequency_Case: parseFloat(cols[7]) || 1,
+            Duration_Hour: parseDurationToHours(cols[8])
+          });
+        }
+      }
+
+      if (parsed.length === 0) throw new Error('Tidak ada baris data valid ditemukan.');
+
+      state.records = parsed;
+
+      // Default to the latest available Year & Month present in the sheet
+      const yearsInData = Array.from(new Set(parsed.map(r => r.Year).filter(Boolean))).sort();
+      const targetYear = yearsInData[yearsInData.length - 1] || '2026';
+      const yearRecs = parsed.filter(r => r.Year === targetYear);
+      const monthsInYear = Array.from(new Set(yearRecs.map(r => r.Month).filter(Boolean)))
+        .sort((a, b) => MONTHS.indexOf(a) - MONTHS.indexOf(b));
+      const targetMonth = monthsInYear[monthsInYear.length - 1] || 'NOV';
+
+      state.year = targetYear;
+      state.month = targetMonth;
+      state.week = 'ALL';
+      state.selectedPits = [];
+      state.selectedSections = [];
+      state.selectedComponent = null;
+      state.sheetSync.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const statusEl = document.getElementById('upload-status-msg');
+      statusEl.className = 'text-xs text-emerald-400 font-medium';
+      statusEl.textContent = `✅ Berhasil memuat ${parsed.length.toLocaleString()} baris dari "${sourceLabel}" (Filter otomatis ke ${state.year} - ${state.month})!`;
+      statusEl.classList.remove('hidden');
+
+      const liveStatusEl = document.getElementById('live-sync-status');
+      if (liveStatusEl) {
+        liveStatusEl.className = 'text-[11px] text-emerald-400 font-semibold';
+        liveStatusEl.textContent = `Live (${parsed.length.toLocaleString()} baris) • ${state.sheetSync.lastSync}`;
+      }
+
+      updateDashboard();
+    }
+
+    async function syncFromGoogleSheet(showFeedbackInModal = false) {
+      const candidateUrls = buildGoogleSheetCsvUrls(state.sheetSync.url);
+      const syncIcon = document.getElementById('sync-icon');
+      const syncLabel = document.getElementById('sync-btn-label');
+      const liveStatusEl = document.getElementById('live-sync-status');
+
+      if (!candidateUrls.length) return;
+
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+      if (syncLabel) syncLabel.textContent = 'Syncing...';
+      if (liveStatusEl) {
+        liveStatusEl.className = 'text-[11px] text-amber-300';
+        liveStatusEl.textContent = 'Mengambil data dari Google Sheets...';
+      }
+
+      let lastErr = null;
+      for (const url of candidateUrls) {
+        try {
+          const bustUrl = url.includes('/pub')
+            ? url
+            : `${url}${url.includes('?') ? '&' : '?'}_cb=${Date.now()}`;
+          const res = await fetch(bustUrl, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const csvText = await res.text();
+          ingestCSVText(csvText, 'Google Sheets Live');
+          if (syncIcon) syncIcon.classList.remove('animate-spin');
+          if (syncLabel) syncLabel.textContent = 'Sync Sheet';
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      if (syncIcon) syncIcon.classList.remove('animate-spin');
+      if (syncLabel) syncLabel.textContent = 'Sync Sheet';
+
+      const msg = `⚠️ Auto-sync belum dapat mengambil data langsung (${lastErr ? lastErr.message : 'Akses dibatasi'}). Pastikan Spreadsheet di-share ke "Anyone with the link (Viewer)" atau gunakan Upload CSV.`;
+      if (liveStatusEl) {
+        liveStatusEl.className = 'text-[11px] text-amber-300';
+        liveStatusEl.textContent = 'Mode data lokal/default (cek akses share Sheet)';
+      }
+      if (showFeedbackInModal) {
+        const statusEl = document.getElementById('upload-status-msg');
+        statusEl.className = 'text-xs text-amber-300 font-medium';
+        statusEl.textContent = msg;
+        statusEl.classList.remove('hidden');
+      }
+    }
+
+    function saveAndSyncGoogleSheet() {
+      saveSyncSettingsToStorage();
+      syncFromGoogleSheet(true);
+    }
+
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          ingestCSVText(e.target.result, file.name);
+        } catch (err) {
+          const statusEl = document.getElementById('upload-status-msg');
+          statusEl.className = 'text-xs text-red-400 font-medium';
+          statusEl.textContent = `❌ Gagal membaca CSV: ${err.message}`;
+          statusEl.classList.remove('hidden');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function restoreDefaultDataset() {
+      state.records = buildBaselineRecords();
+      resetFilters();
+      const statusEl = document.getElementById('upload-status-msg');
+      statusEl.className = 'text-xs text-emerald-400 font-medium';
+      statusEl.textContent = 'Dataset default MBL Project berhasil dipulihkan.';
+      statusEl.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 2. DATA PARSING & BASELINE DATASET BUILDER
+    // =========================================================================
+    function splitCSVLine(line, delimiter = ',') {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        const next = line[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeMonth(monthRaw, bulanRaw) {
+      const candidates = [bulanRaw, monthRaw]
+        .map(v => String(v || '').toUpperCase().trim())
+        .filter(Boolean);
+      for (const c of candidates) {
+        if (MONTH_NAME_MAP[c]) return MONTH_NAME_MAP[c];
+        const prefix3 = c.slice(0, 3);
+        if (MONTH_NAME_MAP[prefix3]) return MONTH_NAME_MAP[prefix3];
+      }
+      return 'NOV';
+    }
+
+    function normalizeWeek(weekRaw) {
+      const s = String(weekRaw || '').toUpperCase().trim();
+      const numMatch = s.match(/(\d+)/);
+      if (numMatch) {
+        const n = Math.max(1, parseInt(numMatch[1], 10));
+        return `WEEK ${n}`;
+      }
+      return s || 'WEEK 1';
+    }
+
+    function parseDurationToHours(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      let str = String(val || '').trim();
+      if (!str) return 0;
+
+      str = str.replace(/<[^>]+>/g, '').trim();
+
+      // Indonesian/English duration strings e.g. "12 jam 30 menit" or "4.5 hours"
+      if (/[a-zA-Z]/.test(str) && !/^\d{1,3}:\d{2}(:\d{2})?$/.test(str)) {
+        const hrMatch = str.match(/(-?\d+(?:[.,]\d+)?)\s*(?:jam|hr|hrs|hour|hours)/i);
+        const minMatch = str.match(/(\d+(?:[.,]\d+)?)\s*(?:menit|min|mins|minute|minutes)/i);
+        if (hrMatch || minMatch) {
+          const h = hrMatch ? parseFloat(hrMatch[1].replace(',', '.')) : 0;
+          const m = minMatch ? parseFloat(minMatch[1].replace(',', '.')) : 0;
+          return h + m / 60;
+        }
+      }
+
+      // Match HH:MM:SS or H:MM:SS or MM:SS
+      const hmsMatch = str.match(/^(-?\d+):(\d{1,2})(?::(\d{1,2}(?:[.,]\d+)?))?$/);
+      if (hmsMatch) {
+        const sign = hmsMatch[1].startsWith('-') ? -1 : 1;
+        const hrs = Math.abs(parseInt(hmsMatch[1], 10));
+        const mins = parseInt(hmsMatch[2], 10) || 0;
+        const secs = parseFloat((hmsMatch[3] || '0').replace(',', '.')) || 0;
+        return sign * (hrs + mins / 60 + secs / 3600);
+      }
+
+      // Handle comma decimal vs dot decimal cleanly
+      const normalizedNum = str.includes(',') && !str.includes('.')
+        ? str.replace(',', '.')
+        : str.replace(/,/g, '');
+      const num = parseFloat(normalizedNum.replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function buildBaselineRecords() {
+      const clusters = [
+        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], weight: 1.35, section: 'WHEEL', pit: 'BLP' },
+        { name: 'MINING - HAULING CO', models: ['DFH3310A12', 'DFH3250A02', 'CMT 96'], weight: 1.05, section: 'DT', pit: 'BLP' },
+        { name: 'MINING - RIPPING & DOZING', models: ['D85E-SS-2', 'D375A-6R', 'SD34-C3 XL'], weight: 0.9, section: 'A2B', pit: 'STK' },
+        { name: 'MINING - LOADING OB', models: ['XE1250', 'XE2000', 'PC1250SP-8R'], weight: 0.82, section: 'A2B', pit: 'STK' },
+        { name: 'MINING - OTHERS', models: ['E6210F', '2638 APZ LT', 'ACTROS 3035 K LT'], weight: 0.72, section: 'SUPPORT', pit: 'BLP' },
+        { name: 'MINING - ROAD MAINTENANCE', models: ['GR3005T', 'GD825A-2', 'RS8200H'], weight: 0.65, section: 'A2B', pit: 'STK' }
+      ];
+
+      const components = [
+        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], baseFreq: 24, baseDur: 165 },
+        { comp: 'ELECTRICAL', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], baseFreq: 20, baseDur: 110 },
+        { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], baseFreq: 18, baseDur: 85 },
+        { comp: 'BRAKE', subs: ['SLACK ADJUSTER & FITTING PARTS', 'BRAKE VALVE & AIR PIPING', 'LINING ASSY'], baseFreq: 11, baseDur: 78 },
+        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], baseFreq: 9, baseDur: 92 },
+        { comp: 'SUSPENSION', subs: ['TORQUE ROD & CROSS ROD', 'SPRING & SHOCK ABSORBER', 'BUSHING'], baseFreq: 8, baseDur: 74 },
+        { comp: 'CABIN & CHASSIS', subs: ['CAB BASE', 'DOOR & LATCH', 'MIRROR ASSY'], baseFreq: 7, baseDur: 55 },
+        { comp: 'ATTACHMENT & WORK EQUIPMENT', subs: ['TOOTH BUCKET', 'BOOM & ARM', 'CYLINDER HYDRAULIC'], baseFreq: 7, baseDur: 88 },
+        { comp: 'HYDRAULIC', subs: ['HOSE PIPING & FILTER', 'HYD TANK', 'HYD PUMP'], baseFreq: 8, baseDur: 95 },
+        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], baseFreq: 7, baseDur: 118 },
+        { comp: 'STEERING', subs: ['STEERING CASE & COVER', 'STEERING LINKAGE', 'VALVES & PIPING'], baseFreq: 5, baseDur: 48 },
+        { comp: 'ACCIDENT', subs: ['BODY & BUMPER', 'GLASS & FRAME', 'SAFETY GUARD'], baseFreq: 2, baseDur: 36 }
+      ];
+
+      const weeks = ['WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
+      const weekMult = { 'WEEK 2': 0.72, 'WEEK 3': 1.05, 'WEEK 4': 1.28, 'WEEK 5': 1.12 };
+      const records = [];
+
+      // Primary target slice: 2026 | NOV (scaled so totals feel realistic and rich)
+      clusters.forEach((cl, cIdx) => {
+        cl.models.forEach((mod, mIdx) => {
+          const modelScale = mIdx === 0 ? 1.0 : (mIdx === 1 ? 0.62 : 0.38);
+          components.forEach((cmp, compIdx) => {
+            weeks.forEach((wk, wIdx) => {
+              const wave = 0.85 + 0.3 * Math.sin((cIdx + mIdx + compIdx + wIdx) * 0.9);
+              const freq = Math.max(1, Math.round((cmp.baseFreq * 0.14) * cl.weight * modelScale * weekMult[wk] * wave));
+              const dur = Number(((cmp.baseDur * 0.16) * cl.weight * modelScale * weekMult[wk] * wave).toFixed(1));
+              const sub = cmp.subs[(compIdx + mIdx + wIdx) % cmp.subs.length];
+              const pit = (cIdx + wIdx) % 3 === 0 ? 'STK' : cl.pit;
+              const sec = (mIdx === 2 && cIdx === 0) ? 'TYRE' : cl.section;
+
+              records.push({
+                Year: '2026',
+                Month: 'NOV',
+                Week: wk,
+                Pit: pit,
+                Section: sec,
+                Cluster: cl.name,
+                Model: mod,
+                Component: cmp.comp,
+                SubComponent: sub,
+                Frequency_Case: freq,
+                Duration_Hour: dur
+              });
+            });
+          });
+        });
+      });
+
+      // Add supporting records for other months & years so slicers remain interactive
+      const extraSlices = [
+        { Year: '2026', Month: 'OKT', mult: 0.92 },
+        { Year: '2026', Month: 'JAN', mult: 0.78 },
+        { Year: '2025', Month: 'NOV', mult: 0.88 },
+        { Year: '2024', Month: 'NOV', mult: 0.74 }
+      ];
+
+      extraSlices.forEach((sl, sIdx) => {
+        clusters.slice(0, 4).forEach((cl, cIdx) => {
+          components.slice(0, 6).forEach((cmp, compIdx) => {
+            records.push({
+              Year: sl.Year,
+              Month: sl.Month,
+              Week: weeks[(cIdx + sIdx) % weeks.length],
+              Pit: cIdx % 2 === 0 ? 'BLP' : 'STK',
+              Section: cl.section,
+              Cluster: cl.name,
+              Model: cl.models[0],
+              Component: cmp.comp,
+              SubComponent: cmp.subs[0],
+              Frequency_Case: Math.max(2, Math.round(14 * sl.mult * (1 - compIdx * 0.1))),
+              Duration_Hour: Number((95 * sl.mult * (1 - compIdx * 0.08)).toFixed(1))
+            });
+          });
+        });
+      });
+
+      return records;
+    }
+
+    function downloadCSVTemplate() {
+      const headers = [
+        'SECTION', 'CLUSTER', 'PIT_AREA', 'WEEK', 'MONTH', 'BULAN', 'TAHUN', 'PIT',
+        'MODEL UNIT', 'CODE NUMBER', 'HM', 'KM', 'P1 P2', 'PPU', 'DETAIL JOB',
+        'DATE PPU', 'START BREAKDOWN', 'DATE START PROGRES', 'TIME START PROGRES',
+        'DATE RFU', 'TIME RFU', 'STATUS RFU UNIT', 'KOMPARTMEN', 'SUB KOMPONEN',
+        'PROBLEM', 'PERBAIKAN', 'DURASI'
+      ];
+      const sampleRow = [
+        'WHEEL', 'MINING - HAULING OB', 'BLP', 'WEEK 4', '11', 'NOVEMBER', '2026', 'BLP',
+        'CMT 106', 'HT81120', '4520', '128400', 'P1', 'Kebocoran angin brake', 'Replace valve & hose',
+        '18-Nov-26', '08:00:00', '18-Nov-26', '08:15:00', '18-Nov-26', '12:45:00',
+        'RFU', 'BRAKE', 'SLACK ADJUSTER & FITTING PARTS', 'Air leak', 'REPLACE PARTS', '04:30:00'
+      ];
+      const csvContent = [headers.join(','), sampleRow.map(v => `"${v}"`).join(',')].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'template_pareto_mbl_sheet1.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 3. FILTERING & AGGREGATION ENGINE
+    // =========================================================================
+    function getAvailableWeeksInSlice(records) {
+      const weeks = Array.from(new Set(records.map(r => r.Week).filter(Boolean)));
+      return weeks.sort((a, b) => {
+        const na = parseInt((a.match(/(\d+)/) || [0, 999])[1], 10);
+        const nb = parseInt((b.match(/(\d+)/) || [0, 999])[1], 10);
+        return na - nb || a.localeCompare(b);
+      });
+    }
+
+    function getFilteredRecords() {
+      const monthIdx = MONTHS.indexOf(state.month);
+
+      // Base records matching Year, PIT, and Section
+      const baseRecords = state.records.filter(r => {
+        if (state.year && state.year !== 'ALL' && String(r.Year) !== String(state.year)) return false;
+        if (state.selectedPits.length > 0 && !state.selectedPits.includes(r.Pit)) return false;
+        if (state.selectedSections.length > 0 && !state.selectedSections.includes(r.Section)) return false;
+        return true;
+      });
+
+      const monthScopeRecords = baseRecords.filter(r => {
+        if (state.period === 'YTD') {
+          if (!state.month || state.month === 'ALL' || monthIdx === -1) return true;
+          const rIdx = MONTHS.indexOf(r.Month);
+          return rIdx !== -1 && rIdx <= monthIdx;
+        }
+        if (state.month && state.month !== 'ALL' && r.Month !== state.month) return false;
+        return true;
+      });
+
+      const availableWeeks = getAvailableWeeksInSlice(monthScopeRecords);
+      const latestWeek = availableWeeks[availableWeeks.length - 1] || null;
+
+      return monthScopeRecords.filter(r => {
+        if (state.period === 'WTD') {
+          const targetWk = (state.week && state.week !== 'ALL') ? state.week : latestWeek;
+          if (targetWk && r.Week !== targetWk) return false;
+        } else if (state.week && state.week !== 'ALL' && r.Week !== state.week) {
+          return false;
+        }
+
+        if (state.selectedComponent && r.Component !== state.selectedComponent) {
+          return false;
+        }
+        return true;
+      });
+    }
+
+    // =========================================================================
+    // 4. SLICERS & UI CONTROLS
+    // =========================================================================
+    function renderSlicers() {
+      const dynamicYears = Array.from(new Set([
+        ...YEARS,
+        ...state.records.map(r => String(r.Year || '').trim()).filter(Boolean)
+      ])).sort();
+
+      const yearContainer = document.getElementById('year-slicer-list');
+      yearContainer.innerHTML = dynamicYears.map(yr => {
+        const active = state.year === yr;
+        return `<button onclick="selectYear('${yr.replace(/'/g, "\\'")}')" class="slicer-btn py-1 text-xs font-bold text-center cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${yr}</button>`;
+      }).join('');
+
+      const monthContainer = document.getElementById('month-slicer-list');
+      monthContainer.innerHTML = MONTHS.map(mo => {
+        const active = state.month === mo;
+        return `<button onclick="selectMonth('${mo}')" class="slicer-btn py-1 text-xs font-bold text-center cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${mo}</button>`;
+      }).join('');
+
+      const uniquePits = Array.from(new Set(state.records.map(r => r.Pit).filter(Boolean))).sort();
+      const pitContainer = document.getElementById('pit-slicer-list');
+      pitContainer.innerHTML = uniquePits.map(pit => {
+        const active = state.selectedPits.includes(pit);
+        return `<button onclick="togglePit('${pit.replace(/'/g, "\\'")}')" class="slicer-btn px-1.5 py-0.5 text-[11px] font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${pit}</button>`;
+      }).join('');
+
+      const uniqueSections = Array.from(new Set(state.records.map(r => r.Section).filter(Boolean))).sort();
+      const secContainer = document.getElementById('section-slicer-list');
+      secContainer.innerHTML = uniqueSections.map(sec => {
+        const active = state.selectedSections.includes(sec);
+        return `<button onclick="toggleSection('${sec.replace(/'/g, "\\'")}')" class="slicer-btn px-1.5 py-0.5 text-[11px] font-bold text-left truncate cursor-pointer ${active ? 'slicer-active' : 'slicer-inactive'}">${sec}</button>`;
+      }).join('');
+
+      // Period buttons styling
+      ['YTD', 'MTD', 'WTD'].forEach(p => {
+        const btn = document.getElementById(`btn-${p}`);
+        if (!btn) return;
+        if (state.period === p) {
+          btn.className = 'period-btn py-1 text-center font-extrabold text-lg sm:text-xl tracking-wider transition cursor-pointer bg-[#080808] text-[#F5B800] border-2 border-[#F5B800]';
+        } else {
+          btn.className = 'period-btn py-1 text-center font-extrabold text-lg sm:text-xl tracking-wider transition cursor-pointer bg-[#F5B800] text-black';
+        }
+      });
+
+      const badge = document.getElementById('active-filter-badge');
+      const pitLabel = state.selectedPits.length ? state.selectedPits.join(',') : 'ALL PIT';
+      const secLabel = state.selectedSections.length ? state.selectedSections.join(',') : 'ALL SEC';
+      const compLabel = state.selectedComponent ? ` | ${state.selectedComponent}` : '';
+      if (badge) {
+        badge.textContent = `Filter: ${state.year} | ${state.month} | ${state.period} | ${pitLabel} | ${secLabel}${compLabel}`;
+      }
+
+      const pSuffix = state.period;
+      ['title-weekly-chart', 'title-cm-freq', 'title-cm-dur', 'title-cmc-freq', 'title-cmc-dur', 'title-cmsc-freq', 'title-cmsc-dur'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = el.textContent.replace(/\b(YTD|MTD|WTD)\b/g, pSuffix);
+      });
+    }
+
+    function selectYear(yr) {
+      state.year = yr;
+      updateDashboard();
+    }
+
+    function selectMonth(mo) {
+      state.month = mo;
+      updateDashboard();
+    }
+
+    function setPeriod(p) {
+      state.period = p;
+      updateDashboard();
+    }
+
+    function togglePit(pit) {
+      const idx = state.selectedPits.indexOf(pit);
+      if (idx >= 0) state.selectedPits.splice(idx, 1);
+      else state.selectedPits.push(pit);
+      updateDashboard();
+    }
+
+    function clearPitFilter() {
+      state.selectedPits = [];
+      updateDashboard();
+    }
+
+    function toggleSection(sec) {
+      const idx = state.selectedSections.indexOf(sec);
+      if (idx >= 0) state.selectedSections.splice(idx, 1);
+      else state.selectedSections.push(sec);
+      updateDashboard();
+    }
+
+    function clearSectionFilter() {
+      state.selectedSections = [];
+      updateDashboard();
+    }
+
+    function toggleComponentFilter(comp) {
+      state.selectedComponent = state.selectedComponent === comp ? null : comp;
+      updateDashboard();
+    }
+
+    function resetFilters() {
+      state.year = '2026';
+      state.month = 'NOV';
+      state.period = 'MTD';
+      state.selectedPits = [];
+      state.selectedSections = [];
+      state.selectedComponent = null;
+      updateDashboard();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer';
+      }
+
+      const secOverview = document.getElementById('section-overview');
+      const secComp = document.getElementById('section-component');
+      const secSub = document.getElementById('section-subcomponent');
+
+      if (tab === 'all') {
+        secOverview.classList.remove('hidden');
+        secComp.classList.remove('hidden');
+        secSub.classList.remove('hidden');
+      } else {
+        secOverview.classList.toggle('hidden', tab !== 'overview');
+        secComp.classList.toggle('hidden', tab !== 'component');
+        secSub.classList.toggle('hidden', tab !== 'subcomponent');
+      }
+    }
+
+    function openDataModal() {
+      document.getElementById('data-modal').classList.remove('hidden');
+    }
+
+    function closeDataModal() {
+      document.getElementById('data-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. TOOLTIP & CHART RENDERERS
+    // =========================================================================
+    function showTooltip(evt, title, rows) {
+      const tt = document.getElementById('chart-tooltip');
+      const hdr = document.getElementById('tt-header');
+      const body = document.getElementById('tt-body');
+      hdr.textContent = title;
+      body.innerHTML = rows.map(r => `<div>${r}</div>`).join('');
+      tt.classList.remove('hidden');
+      moveTooltip(evt);
+    }
+
+    function moveTooltip(evt) {
+      const tt = document.getElementById('chart-tooltip');
+      if (!tt || tt.classList.contains('hidden')) return;
+      const offset = 14;
+      let left = evt.clientX + offset;
+      let top = evt.clientY + offset;
+      if (left + 260 > window.innerWidth) left = evt.clientX - 250;
+      if (top + 110 > window.innerHeight) top = evt.clientY - 100;
+      tt.style.left = `${Math.max(8, left)}px`;
+      tt.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      const tt = document.getElementById('chart-tooltip');
+      if (tt) tt.classList.add('hidden');
+    }
+
+    function renderKPIs(records) {
+      const totalFreq = records.reduce((acc, r) => acc + (r.Frequency_Case || 0), 0);
+      const totalDur = records.reduce((acc, r) => acc + (r.Duration_Hour || 0), 0);
+      const fmtFreq = Number.isInteger(totalFreq) ? String(totalFreq) : totalFreq.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+      const fmtDur = Math.abs(totalDur - Math.round(totalDur)) < 0.05
+        ? String(Math.round(totalDur))
+        : totalDur.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      document.getElementById('kpi-frequency').textContent = `${fmtFreq} CASE`;
+      document.getElementById('kpi-duration').textContent = `${fmtDur} HOUR`;
+    }
+
+    function renderWeeklyChart(records) {
+      const container = document.getElementById('weekly-chart-container');
+      const weeks = getAvailableWeeksInSlice(records);
+      const displayWeeks = weeks.length > 0 ? weeks : ['WEEK 1', 'WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
+      const weekMap = {};
+      displayWeeks.forEach(w => { weekMap[w] = { freq: 0, dur: 0 }; });
+
+      records.forEach(r => {
+        const wk = r.Week || 'WEEK 1';
+        if (!weekMap[wk]) weekMap[wk] = { freq: 0, dur: 0 };
+        weekMap[wk].freq += r.Frequency_Case || 0;
+        weekMap[wk].dur += r.Duration_Hour || 0;
+      });
+
+      const maxFreq = Math.max(1, ...Object.values(weekMap).map(v => v.freq));
+      const maxDur = Math.max(1, ...Object.values(weekMap).map(v => v.dur));
+      const scaleMax = Math.max(maxFreq, maxDur) * 1.12;
+
+      const rowsHtml = displayWeeks.map(wk => {
+        const d = weekMap[wk] || { freq: 0, dur: 0 };
+        const durPct = Math.min(100, (d.dur / scaleMax) * 100);
+        const freqPct = Math.min(100, (d.freq / scaleMax) * 100);
+        const durLabel = d.dur.toFixed(1).replace(/\.0$/, '');
+        const freqLabel = String(Math.round(d.freq));
+        return `
+          <div class="grid grid-cols-12 items-center gap-2 py-1">
+            <div class="col-span-2 text-xs sm:text-sm font-extrabold text-gray-200 tracking-wide">${wk}</div>
+            <div class="col-span-10 space-y-1">
+              <!-- Duration Bar (Orange) -->
+              <div class="flex items-center gap-1.5"
+                   onmouseenter="showTooltip(event, '${wk} - DURATION', ['Duration: <b>${durLabel} HOUR</b>', 'Frequency: <b>${freqLabel} CASE</b>'])"
+                   onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+                <div class="h-4 bar-orange-h transition-all duration-300" style="width:${durPct.toFixed(1)}%"></div>
+                <span class="text-[11px] font-bold text-orange-300 whitespace-nowrap">${durLabel} HOUR</span>
+              </div>
+              <!-- Frequency Bar (Blue) -->
+              <div class="flex items-center gap-1.5"
+                   onmouseenter="showTooltip(event, '${wk} - FREQUENCY', ['Frequency: <b>${freqLabel} CASE</b>', 'Duration: <b>${durLabel} HOUR</b>'])"
+                   onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+                <div class="h-4 bar-blue-h transition-all duration-300" style="width:${freqPct.toFixed(1)}%"></div>
+                <span class="text-[11px] font-bold text-blue-300 whitespace-nowrap">${freqLabel} CASE</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="relative flex-1 flex flex-col justify-between">
+          <div class="space-y-1.5">${rowsHtml}</div>
+          <div class="flex items-center justify-end gap-4 text-[11px] font-bold mt-2 pt-1 border-t border-white/10">
+            <span class="flex items-center gap-1.5 text-orange-400"><span class="w-2.5 h-2.5 inline-block bg-[#E87424]"></span>DURATION</span>
+            <span class="flex items-center gap-1.5 text-blue-400"><span class="w-2.5 h-2.5 inline-block bg-[#3B73D9]"></span>FREQUENCY</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummaryPie(records) {
+      const svg = document.getElementById('summary-pie-svg');
+      const legend = document.getElementById('summary-pie-legend');
+      const compTotals = {};
+
+      records.forEach(r => {
+        const c = r.Component || 'OTHERS';
+        compTotals[c] = (compTotals[c] || 0) + (r.Frequency_Case || 0);
+      });
+
+      const entries = Object.entries(compTotals).sort((a, b) => b[1] - a[1]);
+      const grandTotal = entries.reduce((s, [, v]) => s + v, 0) || 1;
+
+      const cx = 160, cy = 160, r = 126;
+      let startAngle = -Math.PI / 2;
+      let pathsHtml = '';
+
+      entries.forEach(([comp, val], idx) => {
+        const sliceAngle = (val / grandTotal) * Math.PI * 2;
+        const endAngle = startAngle + sliceAngle;
+        const x1 = cx + r * Math.cos(startAngle);
+        const y1 = cy + r * Math.sin(startAngle);
+        const x2 = cx + r * Math.cos(endAngle);
+        const y2 = cy + r * Math.sin(endAngle);
+        const largeArc = sliceAngle > Math.PI ? 1 : 0;
+        const color = COMPONENT_COLORS[comp] || `hsl(${(idx * 37) % 360}, 68%, 52%)`;
+        const isDimmed = state.selectedComponent && state.selectedComponent !== comp;
+
+        const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        const midAngle = startAngle + sliceAngle / 2;
+        const lx = cx + (r * 0.65) * Math.cos(midAngle);
+        const ly = cy + (r * 0.65) * Math.sin(midAngle);
+
+        pathsHtml += `
+          <path d="${d}" fill="${color}" stroke="#141414" stroke-width="1.5"
+                opacity="${isDimmed ? '0.3' : '0.96'}"
+                class="cursor-pointer transition-opacity"
+                onclick="toggleComponentFilter('${comp.replace(/'/g, "\\'")}')"
+                onmouseenter="showTooltip(event, '${comp}', ['Frequency: <b>${Math.round(val)} CASE</b>', 'Share: <b>${((val / grandTotal) * 100).toFixed(1)}%</b>'])"
+                onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"></path>
+          ${sliceAngle > 0.24 ? `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#FFFFFF" font-size="10" font-weight="800" text-anchor="middle" dominant-baseline="central" pointer-events="none">${Math.round(val)}</text>` : ''}
+        `;
+        startAngle = endAngle;
+      });
+
+      svg.innerHTML = pathsHtml || `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#262626" />`;
+
+      legend.innerHTML = entries.map(([comp, val], idx) => {
+        const color = COMPONENT_COLORS[comp] || `hsl(${(idx * 37) % 360}, 68%, 52%)`;
+        const isSelected = state.selectedComponent === comp;
+        return `
+          <button onclick="toggleComponentFilter('${comp.replace(/'/g, "\\'")}')"
+                  class="flex items-center justify-between gap-1.5 text-left px-1 py-0.5 rounded cursor-pointer ${isSelected ? 'bg-white/15 ring-1 ring-[#F5B800]' : 'hover:bg-white/5'}">
+            <span class="flex items-center gap-1.5 truncate">
+              <span class="w-2.5 h-2.5 rounded-xs shrink-0" style="background:${color}"></span>
+              <span class="truncate text-gray-200">${comp}</span>
+            </span>
+            <span class="text-gray-400 shrink-0">${Math.round(val)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderGroupedBarChart(containerId, records, metricKey, unitLabel, barClass, levelMode) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const getVal = r => metricKey === 'freq' ? (r.Frequency_Case || 0) : (r.Duration_Hour || 0);
+
+      // Rank Top 6 Clusters
+      const clusterTotals = {};
+      records.forEach(r => {
+        clusterTotals[r.Cluster] = (clusterTotals[r.Cluster] || 0) + getVal(r);
+      });
+      const topClusters = Object.entries(clusterTotals)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([c]) => c);
+
+      const bars = [];
+      topClusters.forEach(cl => {
+        const clRecs = records.filter(r => r.Cluster === cl);
+        const modelTotals = {};
+        clRecs.forEach(r => {
+          modelTotals[r.Model] = (modelTotals[r.Model] || 0) + getVal(r);
+        });
+        const topModels = Object.entries(modelTotals)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([m]) => m);
+
+        topModels.forEach(mod => {
+          const modRecs = clRecs.filter(r => r.Model === mod);
+          if (levelMode === 'model') {
+            const val = modRecs.reduce((s, r) => s + getVal(r), 0);
+            bars.push({ cluster: cl, groupLabel: mod, subLabel: '', value: val });
+          } else if (levelMode === 'component') {
+            const compTotals = {};
+            modRecs.forEach(r => {
+              const k = r.Component || 'OTHERS';
+              compTotals[k] = (compTotals[k] || 0) + getVal(r);
+            });
+            Object.entries(compTotals).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([comp, val]) => {
+              bars.push({ cluster: cl, groupLabel: mod, subLabel: comp, value: val });
+            });
+          } else {
+            const subTotals = {};
+            modRecs.forEach(r => {
+              const k = r.SubComponent || r.Component || 'OTHERS';
+              subTotals[k] = (subTotals[k] || 0) + getVal(r);
+            });
+            Object.entries(subTotals).sort((a, b) => b[1] - a[1]).slice(0, 3).forEach(([sub, val]) => {
+              bars.push({ cluster: cl, groupLabel: mod, subLabel: sub, value: val });
+            });
+          }
+        });
+      });
+
+      if (bars.length === 0) {
+        container.innerHTML = `<div class="text-center text-gray-400 text-xs py-8">Tidak ada data untuk filter ini.</div>`;
+        return;
+      }
+
+      const maxBarVal = Math.max(10, ...bars.map(b => b.value)) * 1.15;
+      const minWidth = levelMode === 'model' ? 560 : 960;
+
+      const barsHtml = bars.map(b => {
+        const pct = Math.min(100, (b.value / maxBarVal) * 100);
+        const labelTitle = b.subLabel ? `${b.groupLabel} • ${b.subLabel}` : b.groupLabel;
+        return `
+          <div class="flex-1 min-w-[26px] flex flex-col items-center justify-end h-44 px-0.5"
+               onmouseenter="showTooltip(event, '${b.cluster}', ['Item: <b>${labelTitle}</b>', 'Value: <b>${Math.round(b.value)} ${unitLabel}</b>'])"
+               onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+            <span class="text-[9px] font-bold text-gray-200 mb-0.5 whitespace-nowrap">${Math.round(b.value)}</span>
+            <div class="w-full max-w-[22px] ${barClass} transition-all duration-300" style="height:${Math.max(4, pct)}%"></div>
+          </div>
+        `;
+      }).join('');
+
+      const xLabelsHtml = bars.map(b => {
+        const txt = b.subLabel || b.groupLabel;
+        return `
+          <div class="flex-1 min-w-[26px] flex items-start justify-center pt-1.5 px-0.5 border-t border-white/15">
+            <span class="vertical-label text-[9px] font-bold text-gray-300 max-h-24 overflow-hidden">${txt}</span>
+          </div>
+        `;
+      }).join('');
+
+      const clusterSpansHtml = topClusters.map(cl => {
+        const count = bars.filter(b => b.cluster === cl).length || 1;
+        return `
+          <div style="flex:${count}" class="text-center border-r border-white/15 last:border-r-0 py-1 px-1 text-[10px] font-extrabold text-[#F5B800] truncate">
+            ${cl}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div style="min-width:${minWidth}px" class="pt-2">
+          <div class="flex items-end gap-0.5 px-1 border-b border-white/20">
+            ${barsHtml}
+          </div>
+          <div class="flex items-start gap-0.5 px-1 bg-[#121212]">
+            ${xLabelsHtml}
+          </div>
+          <div class="flex bg-[#0D0D0D] border-t border-white/20">
+            ${clusterSpansHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateDashboard() {
+      renderSlicers();
+      const filtered = getFilteredRecords();
+      renderKPIs(filtered);
+      renderWeeklyChart(filtered);
+      renderSummaryPie(filtered);
+
+      renderGroupedBarChart('chart-cluster-model-freq', filtered, 'freq', 'CASE', 'bar-blue-v', 'model');
+      renderGroupedBarChart('chart-cluster-model-dur', filtered, 'dur', 'HOUR', 'bar-orange-v', 'model');
+
+      renderGroupedBarChart('chart-component-freq', filtered, 'freq', 'CASE', 'bar-blue-v', 'component');
+      renderGroupedBarChart('chart-component-dur', filtered, 'dur', 'HOUR', 'bar-orange-v', 'component');
+
+      renderGroupedBarChart('chart-subcomponent-freq', filtered, 'freq', 'CASE', 'bar-blue-v', 'subcomponent');
+      renderGroupedBarChart('chart-subcomponent-dur', filtered, 'dur', 'HOUR', 'bar-orange-v', 'subcomponent');
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      state.records = buildBaselineRecords();
+      loadSyncSettings();
+      setupAutoRefreshTimer();
+      updateDashboard();
+      if (state.sheetSync.autoOnLoad) {
+        syncFromGoogleSheet(false);
+      }
+    });
+  </script>
+</body>
+</html>
