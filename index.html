@@ -29,7 +29,6 @@
       color: #F3F4F6;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
       overflow-x: hidden;
-      user-select: none;
     }
 
     .font-ui {
@@ -115,7 +114,6 @@
       background: #121212;
       border: 1.5px solid #383838;
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
-      user-select: text;
     }
 
     /* PRINT / PDF STYLES */
@@ -154,7 +152,7 @@
         background: #F4F4F5 !important;
         border-color: #D4D4D8 !important;
       }
-      textarea, input {
+      textarea, input, select {
         color: #111111 !important;
         background: transparent !important;
         border-color: #A1A1AA !important;
@@ -167,37 +165,40 @@
   <!-- TOP UTILITY BAR -->
   <div class="no-print bg-[#101010] border-b border-[#262626] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-ui">
     <div class="flex flex-wrap items-center gap-1.5">
-      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer">
+      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn select-none px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer">
         1. OVERVIEW (CLUSTER & MODEL)
       </button>
-      <button onclick="switchTab('component')" id="tab-component" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
+      <button onclick="switchTab('component')" id="tab-component" class="tab-btn select-none px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
         2. DRILLDOWN: COMPONENT
       </button>
-      <button onclick="switchTab('subcomponent')" id="tab-subcomponent" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
+      <button onclick="switchTab('subcomponent')" id="tab-subcomponent" class="tab-btn select-none px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
         3. DRILLDOWN: SUB-COMPONENT
       </button>
-      <button onclick="switchTab('all')" id="tab-all" class="tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
-        ALL PAGES (FULL VIEW)
+      <button onclick="switchTab('all')" id="tab-all" class="tab-btn select-none px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer">
+        4. ALL PAGES (FULL VIEW)
       </button>
-      <button onclick="switchTab('meeting')" id="tab-meeting" class="tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
+      <button onclick="switchTab('meeting')" id="tab-meeting" class="tab-btn select-none px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
         <span>📊 5. MEETING DIREKSI (CUT-OFF)</span>
       </button>
-      <button onclick="switchTab('report')" id="tab-report" class="tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-emerald-300 border border-emerald-500/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
+      <button onclick="switchTab('report')" id="tab-report" class="tab-btn select-none px-3 py-1 rounded font-bold bg-[#222222] text-emerald-300 border border-emerald-500/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1">
         <span>📑 6. KELOLA LAPORAN (PPT / PDF)</span>
       </button>
     </div>
 
     <div class="flex items-center gap-2">
-      <span id="active-filter-badge" class="hidden sm:inline-block text-[11px] text-amber-400 bg-amber-950/50 border border-amber-700/40 px-2.5 py-0.5 rounded">
-        Filter: 2026 | NOV | MTD
+      <span id="data-source-pill" class="hidden xl:inline-block text-[11px] text-gray-300 bg-[#1B1B1B] border border-[#333333] px-2 py-0.5 rounded">
+        Sumber: Baseline Demo
       </span>
-      <button onclick="syncFromGoogleSheet(true)" id="btn-sync-sheet" title="Sinkronisasi langsung dari Google Sheets" class="px-2.5 py-1 rounded bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1 transition cursor-pointer">
+      <span id="active-filter-badge" class="hidden sm:inline-block text-[11px] text-amber-400 bg-amber-950/50 border border-amber-700/40 px-2.5 py-0.5 rounded">
+        Filter: 2026 | DES | MTD
+      </span>
+      <button onclick="syncFromGoogleSheet(true)" id="btn-sync-sheet" title="Sinkronisasi langsung dari Google Sheets" class="select-none px-2.5 py-1 rounded bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1 transition cursor-pointer">
         <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
         </svg>
         <span id="sync-btn-label">Sync Sheet</span>
       </button>
-      <button onclick="openDataModal()" class="px-2.5 py-1 rounded bg-[#232323] hover:bg-[#323232] text-[#F5B800] border border-[#F5B800]/40 font-semibold flex items-center gap-1.5 transition cursor-pointer">
+      <button onclick="openDataModal()" class="select-none px-2.5 py-1 rounded bg-[#232323] hover:bg-[#323232] text-[#F5B800] border border-[#F5B800]/40 font-semibold flex items-center gap-1.5 transition cursor-pointer">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
         </svg>
@@ -209,7 +210,7 @@
   <!-- MAIN INDUSTRIAL HEADER -->
   <header class="no-print px-3 pt-2.5 pb-1">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-      
+
       <!-- LEFT BRANDING -->
       <div class="lg:col-span-5 flex items-center gap-3">
         <div class="shrink-0 w-16 h-14 sm:w-20 sm:h-16 flex items-center justify-center">
@@ -242,7 +243,7 @@
       </div>
 
       <!-- CENTER DETAIL & YTD / MTD / WTD TOGGLES -->
-      <div class="lg:col-span-3 flex flex-col items-center">
+      <div class="lg:col-span-3 flex flex-col items-center select-none">
         <div class="w-full max-w-[310px] gold-header-bar text-center font-extrabold text-lg sm:text-xl tracking-wider py-0.5 shadow">
           DETAIL
         </div>
@@ -260,7 +261,7 @@
       </div>
 
       <!-- RIGHT PROJECT BADGE -->
-      <div class="lg:col-span-4 flex items-center justify-start lg:justify-end">
+      <div class="lg:col-span-4 flex items-center justify-start lg:justify-end select-none">
         <div class="w-full lg:w-auto flex items-stretch border-2 border-[#F5B800] bg-[#F5B800]">
           <div class="bg-[#F5B800] px-2.5 py-1 flex items-center justify-center border-r-2 border-black/20">
             <svg viewBox="0 0 80 76" class="w-14 h-14 sm:w-16 sm:h-16">
@@ -301,26 +302,29 @@
 
     <!-- ==================== VIEW 1: OVERVIEW (PAGE 1) ==================== -->
     <section id="section-overview" class="space-y-3">
-      
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-        
+
         <!-- LEFT SIDEBAR -->
-        <div class="lg:col-span-3 xl:col-span-2 flex flex-col justify-between gap-2">
-          
+        <div class="lg:col-span-3 xl:col-span-2 flex flex-col justify-between gap-2 select-none">
+
           <!-- YEAR & MONTH SLICER BOX -->
           <div class="bg-[#181818] border border-[#333333] shadow-lg">
             <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-xs font-extrabold tracking-wide">
-              <div class="flex items-center gap-4">
+              <div class="flex items-center gap-3">
                 <span>YEAR</span>
                 <span>MONTH</span>
               </div>
-              <button onclick="resetFilters()" title="Reset Semua Filter" class="hover:bg-black/15 p-0.5 rounded transition cursor-pointer">
-                <svg class="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
-                </svg>
-              </button>
+              <div class="flex items-center gap-1">
+                <button onclick="setAllYearMonth()" title="Tampilkan Semua Tahun & Bulan" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
+                <button onclick="resetFilters()" title="Reset Semua Filter" class="hover:bg-black/15 p-0.5 rounded transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                  </svg>
+                </button>
+              </div>
             </div>
-            
+
             <div class="p-1.5 grid grid-cols-12 gap-1.5 bg-[#202020]">
               <div class="col-span-4 flex flex-col gap-1" id="year-slicer-list"></div>
               <div class="col-span-8 grid grid-cols-3 gap-1" id="month-slicer-list"></div>
@@ -487,7 +491,7 @@
                    class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
           </div>
 
-          <!-- Cut-Off Date + Quick 1-Day Button -->
+          <!-- Cut-Off Date + Quick Buttons -->
           <div class="lg:col-span-3">
             <div class="flex items-center justify-between mb-1">
               <label class="text-[11px] font-bold text-[#F5B800]">SAMPAI CUT-OFF DATE</label>
@@ -582,7 +586,7 @@
         <div class="xl:col-span-5 panel-card p-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
             <h3 class="text-base sm:text-lg font-extrabold tracking-wider text-[#F5B800]">
-              PARETO CLUSTER & SECTION (S/D CUT-OFF)
+              PARETO CLUSTER & KUMULATIF (S/D CUT-OFF)
             </h3>
             <span class="text-[11px] font-ui text-gray-400">Klik baris untuk filter</span>
           </div>
@@ -631,6 +635,7 @@
                 <th class="py-2.5 px-3 font-bold text-right">FREQ (CASE)</th>
                 <th class="py-2.5 px-3 font-bold text-right">DURATION (HOUR)</th>
                 <th class="py-2.5 px-3 font-bold text-right">KONTRIBUSI</th>
+                <th class="py-2.5 px-3 font-bold text-right">KUMULATIF</th>
                 <th class="py-2.5 px-3 font-bold">KOMPARTMEN DOMINAN</th>
                 <th class="py-2.5 px-3 font-bold">PROBLEM / DETAIL JOB TERAKHIR</th>
               </tr>
@@ -686,7 +691,7 @@
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
         <div class="border-b-2 border-[#F5B800] pb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-ui font-bold text-[#F5B800] tracking-wider">SLIDE 1 / 3 • EXECUTIVE SUMMARY & PARETO BREAKDOWN</div>
+            <div class="text-xs font-ui font-bold text-[#F5B800] print-dark-text tracking-wider">SLIDE 1 / 3 • EXECUTIVE SUMMARY & PARETO BREAKDOWN</div>
             <h2 id="rpt-slide1-title" class="text-xl sm:text-2xl font-extrabold text-white print-dark-text tracking-wide mt-0.5">
               LAPORAN ANALISA PARETO BREAKDOWN & PROGRAM KERJA PLANT
             </h2>
@@ -725,14 +730,14 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-[#181818] print-light-bg border border-gray-800 rounded p-3">
             <h3 class="text-sm sm:text-base font-extrabold text-[#F5B800] print-dark-text mb-2">
-              GRAFIK 1: PARETO CLUSTER BERDASARKAN DURASI (HOUR) & CASE
+              GRAFIK 1: PARETO CLUSTER BERDASARKAN DURASI (HOUR), CASE & KUMULATIF
             </h3>
             <div id="rpt-chart-clusters" class="space-y-2 font-ui text-xs"></div>
           </div>
 
           <div class="bg-[#181818] print-light-bg border border-gray-800 rounded p-3">
             <h3 class="text-sm sm:text-base font-extrabold text-[#F5B800] print-dark-text mb-2">
-              GRAFIK 2: PARETO KOMPARTMEN PENYEBAB BREAKDOWN
+              GRAFIK 2: PARETO KOMPARTMEN PENYEBAB BREAKDOWN & KUMULATIF
             </h3>
             <div id="rpt-chart-components" class="space-y-2 font-ui text-xs"></div>
           </div>
@@ -753,7 +758,7 @@
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
         <div class="border-b-2 border-[#F5B800] pb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-ui font-bold text-[#F5B800] tracking-wider">SLIDE 2 / 3 • ANALISA UNIT HIGH PARETO</div>
+            <div class="text-xs font-ui font-bold text-[#F5B800] print-dark-text tracking-wider">SLIDE 2 / 3 • ANALISA UNIT HIGH PARETO</div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-white print-dark-text tracking-wide">
               TOP 10 UNIT PARETO TERTINGGI (CODE NUMBER & KONTRIBUSI DOWNTIME)
             </h2>
@@ -779,6 +784,7 @@
                   <th class="py-2 px-2">UNIT / MODEL</th>
                   <th class="py-2 px-2 text-right">CASE</th>
                   <th class="py-2 px-2 text-right">HOUR</th>
+                  <th class="py-2 px-2 text-right">KUM</th>
                   <th class="py-2 px-2">KOMPARTMEN & PROBLEM</th>
                 </tr>
               </thead>
@@ -792,7 +798,7 @@
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-3">
         <div class="border-b-2 border-[#F5B800] pb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-ui font-bold text-[#F5B800] tracking-wider">SLIDE 3 / 3 • CORRECTIVE & PREVENTIVE ACTION PLAN</div>
+            <div class="text-xs font-ui font-bold text-[#F5B800] print-dark-text tracking-wider">SLIDE 3 / 3 • CORRECTIVE & PREVENTIVE ACTION PLAN</div>
             <h2 class="text-xl sm:text-2xl font-extrabold text-white print-dark-text tracking-wide">
               PROGRAM KERJA PENURUNAN CASE & DURASI BREAKDOWN
             </h2>
@@ -1023,6 +1029,7 @@
       activeTab: 'overview',
       selectedComponent: null,
       meetingSort: 'dur',
+      dataSourceLabel: 'Baseline Demo',
       records: [],
       reportSnapshot: null,
       reportActionRows: [],
@@ -1036,6 +1043,13 @@
 
     const STORAGE_KEY_SYNC = 'mbl_pareto_gsheet_sync_v2';
     let autoRefreshTimer = null;
+
+    function updateDataSourceIndicator() {
+      const pill = document.getElementById('data-source-pill');
+      if (!pill) return;
+      const syncTime = state.sheetSync.lastSync ? ` (${state.sheetSync.lastSync})` : '';
+      pill.textContent = `Sumber: ${state.dataSourceLabel}${syncTime}`;
+    }
 
     function loadSyncSettings() {
       const defaultPubUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv';
@@ -1311,6 +1325,7 @@
       if (parsed.length === 0) throw new Error('Tidak ada baris data valid ditemukan.');
 
       state.records = parsed;
+      state.dataSourceLabel = sourceLabel;
 
       const yearsInData = Array.from(new Set(parsed.map(r => r.Year).filter(Boolean))).sort();
       const targetYear = yearsInData[yearsInData.length - 1] || '2026';
@@ -1328,6 +1343,7 @@
       state.sheetSync.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
       initMeetingControlsFromData();
+      updateDataSourceIndicator();
 
       const statusEl = document.getElementById('upload-status-msg');
       statusEl.className = 'text-xs text-emerald-400 font-medium';
@@ -1417,7 +1433,10 @@
 
     function restoreDefaultDataset() {
       state.records = buildBaselineRecords();
+      state.dataSourceLabel = 'Baseline Demo';
+      state.sheetSync.lastSync = null;
       initMeetingControlsFromData();
+      updateDataSourceIndicator();
       resetFilters();
       const statusEl = document.getElementById('upload-status-msg');
       statusEl.className = 'text-xs text-emerald-400 font-medium';
@@ -1697,8 +1716,21 @@
       });
     }
 
-    function selectYear(yr) { state.year = yr; updateDashboard(); }
-    function selectMonth(mo) { state.month = mo; updateDashboard(); }
+    function selectYear(yr) {
+      state.year = state.year === yr ? 'ALL' : yr;
+      updateDashboard();
+    }
+
+    function selectMonth(mo) {
+      state.month = state.month === mo ? 'ALL' : mo;
+      updateDashboard();
+    }
+
+    function setAllYearMonth() {
+      state.year = 'ALL';
+      state.month = 'ALL';
+      updateDashboard();
+    }
 
     function setPeriod(p) {
       state.period = p;
@@ -1765,22 +1797,22 @@
       state.activeTab = tab;
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.id === 'tab-meeting') {
-          btn.className = 'tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
+          btn.className = 'tab-btn select-none px-3 py-1 rounded font-bold bg-[#222222] text-[#F5B800] border border-[#F5B800]/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
         } else if (btn.id === 'tab-report') {
-          btn.className = 'tab-btn px-3 py-1 rounded font-bold bg-[#222222] text-emerald-300 border border-emerald-500/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
+          btn.className = 'tab-btn select-none px-3 py-1 rounded font-bold bg-[#222222] text-emerald-300 border border-emerald-500/50 hover:bg-[#2E2E2E] cursor-pointer flex items-center gap-1';
         } else {
-          btn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer';
+          btn.className = 'tab-btn select-none px-3 py-1 rounded font-semibold bg-[#222222] text-gray-300 hover:bg-[#2E2E2E] cursor-pointer';
         }
       });
 
       const activeBtn = document.getElementById(`tab-${tab}`);
       if (activeBtn) {
         if (tab === 'meeting') {
-          activeBtn.className = 'tab-btn px-3 py-1 rounded font-extrabold bg-[#F5B800] text-black border border-[#F5B800] cursor-pointer flex items-center gap-1 shadow';
+          activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-extrabold bg-[#F5B800] text-black border border-[#F5B800] cursor-pointer flex items-center gap-1 shadow';
         } else if (tab === 'report') {
-          activeBtn.className = 'tab-btn px-3 py-1 rounded font-extrabold bg-emerald-400 text-black border border-emerald-400 cursor-pointer flex items-center gap-1 shadow';
+          activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-extrabold bg-emerald-400 text-black border border-emerald-400 cursor-pointer flex items-center gap-1 shadow';
         } else {
-          activeBtn.className = 'tab-btn px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer';
+          activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-semibold bg-[#F5B800] text-black cursor-pointer';
         }
       }
 
@@ -2022,7 +2054,7 @@
       document.getElementById('mtg-kpi-freq').textContent = `${Math.round(data.totalFreq).toLocaleString('id-ID')} CASE`;
       document.getElementById('mtg-kpi-sub-freq').textContent = `Dari ${data.filtered.length.toLocaleString('id-ID')} log breakdown tercatat`;
       document.getElementById('mtg-kpi-dur').textContent = `${data.totalDur.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} HOUR`;
-      document.getElementById('mtg-kpi-mttr').textContent = `Rata-rata MTTR: ${data.mttr.toFixed(1)} Jam / Case`;
+      document.getElementById('mtg-kpi-mttr').textContent = `Rata-rata MTTR: ${data.mttr.toFixed(1)} Jam/Case`;
 
       if (data.clusterList.length > 0) {
         const topCl = data.clusterList[0];
@@ -2036,27 +2068,32 @@
       }
 
       const clusterListEl = document.getElementById('mtg-cluster-pareto-list');
+      const denomCl = state.meetingSort === 'dur' ? data.totalDur : data.totalFreq;
       const maxClVal = Math.max(1, ...data.clusterList.map(c => state.meetingSort === 'dur' ? c.dur : c.freq));
+      let runningClPct = 0;
+
       clusterListEl.innerHTML = data.clusterList.length === 0
         ? `<div class="text-center text-gray-400 text-xs py-10 font-ui">Tidak ada data pada tanggal cut-off ini.</div>`
         : data.clusterList.map((c, idx) => {
             const val = state.meetingSort === 'dur' ? c.dur : c.freq;
             const pct = Math.min(100, (val / maxClVal) * 100);
-            const share = (state.meetingSort === 'dur' ? data.totalDur : data.totalFreq) > 0
-              ? ((val / (state.meetingSort === 'dur' ? data.totalDur : data.totalFreq)) * 100).toFixed(1)
-              : '0.0';
+            const shareNum = denomCl > 0 ? (val / denomCl) * 100 : 0;
+            runningClPct = Math.min(100, runningClPct + shareNum);
             const isSelected = data.clusterFilter === c.name;
             return `
               <div onclick="selectMeetingClusterQuick('${c.name.replace(/'/g, "\\'")}')"
                    class="p-2 rounded border cursor-pointer transition font-ui ${isSelected ? 'bg-amber-950/50 border-[#F5B800]' : 'bg-[#121212] border-gray-800 hover:border-gray-600'}">
                 <div class="flex items-center justify-between text-xs font-bold mb-1">
                   <span class="text-gray-100 truncate pr-2">${idx + 1}. ${c.name}</span>
-                  <span class="text-[#F5B800] whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                  <span class="text-[#F5B800] whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${shareNum.toFixed(1)}%)</span>
                 </div>
                 <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
                   <div class="h-full ${state.meetingSort === 'dur' ? 'bar-orange-h' : 'bar-blue-h'}" style="width:${pct.toFixed(1)}%"></div>
                 </div>
-                <div class="text-[10px] text-gray-400 mt-1">${c.units.size} unit terdampak</div>
+                <div class="flex items-center justify-between text-[10px] text-gray-400 mt-1">
+                  <span>${c.units.size} unit terdampak</span>
+                  <span>Kumulatif: <b class="text-emerald-300">${runningClPct.toFixed(1)}%</b></span>
+                </div>
               </div>
             `;
           }).join('');
@@ -2087,7 +2124,7 @@
                     <span class="px-1.5 py-0.5 rounded bg-[#F5B800] text-black font-extrabold text-[10px]">#${idx + 1}</span>
                     <span class="font-extrabold text-white">${u.code}</span>
                     <span class="text-gray-400">(${u.model})</span>
-                    <span class="text-[10px] px-1.5 py-0.2 bg-gray-800 text-amber-300 rounded">${u.section} • ${u.pit}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 bg-gray-800 text-amber-300 rounded">${u.section} • ${u.pit}</span>
                   </div>
                   <div class="font-bold text-xs ${state.meetingSort === 'dur' ? 'text-orange-300' : 'text-blue-300'}">
                     ${u.dur.toFixed(1)} HOUR | ${Math.round(u.freq)} CASE
@@ -2106,13 +2143,16 @@
 
       document.getElementById('mtg-table-count').textContent = `Menampilkan ${Math.min(50, data.unitList.length)} dari ${data.unitList.length} unit`;
       const tbody = document.getElementById('mtg-units-tbody');
+      const denomUnit = state.meetingSort === 'dur' ? data.totalDur : data.totalFreq;
+      let runningUnitPct = 0;
+
       tbody.innerHTML = data.unitList.length === 0
-        ? `<tr><td colspan="11" class="py-8 text-center text-gray-400">Tidak ada data unit untuk filter cut-off ini.</td></tr>`
+        ? `<tr><td colspan="12" class="py-8 text-center text-gray-400">Tidak ada data unit untuk filter cut-off ini.</td></tr>`
         : data.unitList.slice(0, 50).map((u, idx) => {
             const topComp = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
-            const denom = state.meetingSort === 'dur' ? data.totalDur : data.totalFreq;
             const numer = state.meetingSort === 'dur' ? u.dur : u.freq;
-            const share = denom > 0 ? ((numer / denom) * 100).toFixed(1) : '0.0';
+            const shareNum = denomUnit > 0 ? (numer / denomUnit) * 100 : 0;
+            runningUnitPct = Math.min(100, runningUnitPct + shareNum);
             const rankBadge = idx < 3
               ? `<span class="px-2 py-0.5 rounded bg-red-600 text-white font-extrabold">#${idx + 1}</span>`
               : `<span class="px-2 py-0.5 rounded bg-gray-800 text-gray-300 font-bold">#${idx + 1}</span>`;
@@ -2126,7 +2166,8 @@
                 <td class="py-2 px-3 text-gray-300 whitespace-nowrap">${u.pit}</td>
                 <td class="py-2 px-3 text-right font-bold text-blue-300 whitespace-nowrap">${Math.round(u.freq)}</td>
                 <td class="py-2 px-3 text-right font-bold text-orange-300 whitespace-nowrap">${u.dur.toFixed(1)}</td>
-                <td class="py-2 px-3 text-right font-bold text-amber-400 whitespace-nowrap">${share}%</td>
+                <td class="py-2 px-3 text-right font-bold text-amber-400 whitespace-nowrap">${shareNum.toFixed(1)}%</td>
+                <td class="py-2 px-3 text-right font-bold text-emerald-300 whitespace-nowrap">${runningUnitPct.toFixed(1)}%</td>
                 <td class="py-2 px-3 font-semibold text-gray-200 whitespace-nowrap">${topComp}</td>
                 <td class="py-2 px-3 text-gray-300 max-w-xs truncate" title="${u.latestProblem}">${u.latestProblem}</td>
               </tr>
@@ -2289,18 +2330,20 @@
         document.getElementById('rpt-kpi-comp-sub').textContent = 'Tidak ada data';
       }
 
-      // Grafik 1: Clusters
+      // Grafik 1: Clusters + Kumulatif
       const maxCl = Math.max(1, ...snap.clusterList.map(c => c.dur));
+      let cumCl = 0;
       document.getElementById('rpt-chart-clusters').innerHTML = snap.clusterList.length === 0
         ? `<div class="text-gray-400 py-4 text-center">Tidak ada data cluster pada cut-off ini.</div>`
         : snap.clusterList.slice(0, 6).map((c, i) => {
             const pct = Math.min(100, (c.dur / maxCl) * 100);
-            const share = snap.totalDur > 0 ? ((c.dur / snap.totalDur) * 100).toFixed(1) : '0.0';
+            const shareNum = snap.totalDur > 0 ? (c.dur / snap.totalDur) * 100 : 0;
+            cumCl = Math.min(100, cumCl + shareNum);
             return `
               <div>
                 <div class="flex justify-between font-bold text-[11px] mb-0.5">
                   <span class="text-gray-200 print-dark-text truncate pr-2">${i + 1}. ${c.name}</span>
-                  <span class="text-orange-300 print-dark-text whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                  <span class="text-orange-300 print-dark-text whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${shareNum.toFixed(1)}% • Kum ${cumCl.toFixed(0)}%)</span>
                 </div>
                 <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
                   <div class="h-full bar-orange-h" style="width:${pct.toFixed(1)}%"></div>
@@ -2309,18 +2352,20 @@
             `;
           }).join('');
 
-      // Grafik 2: Components
+      // Grafik 2: Components + Kumulatif
       const maxCmp = Math.max(1, ...snap.compList.map(c => c.dur));
+      let cumCmp = 0;
       document.getElementById('rpt-chart-components').innerHTML = snap.compList.length === 0
         ? `<div class="text-gray-400 py-4 text-center">Tidak ada data kompartmen pada cut-off ini.</div>`
         : snap.compList.slice(0, 6).map((c, i) => {
             const pct = Math.min(100, (c.dur / maxCmp) * 100);
-            const share = snap.totalDur > 0 ? ((c.dur / snap.totalDur) * 100).toFixed(1) : '0.0';
+            const shareNum = snap.totalDur > 0 ? (c.dur / snap.totalDur) * 100 : 0;
+            cumCmp = Math.min(100, cumCmp + shareNum);
             return `
               <div>
                 <div class="flex justify-between font-bold text-[11px] mb-0.5">
                   <span class="text-gray-200 print-dark-text truncate pr-2">${i + 1}. ${c.name}</span>
-                  <span class="text-blue-300 print-dark-text whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${share}%)</span>
+                  <span class="text-blue-300 print-dark-text whitespace-nowrap">${c.dur.toFixed(1)} Hr | ${Math.round(c.freq)} Case (${shareNum.toFixed(1)}% • Kum ${cumCmp.toFixed(0)}%)</span>
                 </div>
                 <div class="w-full h-2.5 bg-[#090909] rounded overflow-hidden">
                   <div class="h-full bar-blue-h" style="width:${pct.toFixed(1)}%"></div>
@@ -2343,7 +2388,7 @@
         notesEl.oninput = () => { notesEl.dataset.autoGenerated = 'false'; };
       }
 
-      // Slide 2: Top 10 Units Chart & Table
+      // Slide 2: Top 10 Units Chart & Table + Kumulatif
       const top10 = snap.unitList.slice(0, 10);
       const maxU = Math.max(1, ...top10.map(u => u.dur));
       document.getElementById('rpt-chart-top-units').innerHTML = top10.length === 0
@@ -2364,16 +2409,20 @@
             `;
           }).join('');
 
+      let cumUnitSlide2 = 0;
       document.getElementById('rpt-slide2-tbody').innerHTML = top10.length === 0
-        ? `<tr><td colspan="5" class="py-6 text-center text-gray-400">Tidak ada data unit.</td></tr>`
+        ? `<tr><td colspan="6" class="py-6 text-center text-gray-400">Tidak ada data unit.</td></tr>`
         : top10.map((u, idx) => {
             const topC = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
+            const shareNum = snap.totalDur > 0 ? (u.dur / snap.totalDur) * 100 : 0;
+            cumUnitSlide2 = Math.min(100, cumUnitSlide2 + shareNum);
             return `
               <tr>
                 <td class="py-1.5 px-2 font-extrabold text-[#F5B800] print-dark-text">#${idx + 1}</td>
                 <td class="py-1.5 px-2 font-bold text-white print-dark-text whitespace-nowrap">${u.code} <span class="text-gray-400 font-normal">(${u.model})</span></td>
                 <td class="py-1.5 px-2 text-right font-bold text-blue-300 print-dark-text">${Math.round(u.freq)}</td>
                 <td class="py-1.5 px-2 text-right font-bold text-orange-300 print-dark-text">${u.dur.toFixed(1)}</td>
+                <td class="py-1.5 px-2 text-right font-bold text-emerald-300 print-dark-text">${cumUnitSlide2.toFixed(0)}%</td>
                 <td class="py-1.5 px-2 text-gray-300 print-dark-text"><b>${topC}</b>: ${u.latestProblem}</td>
               </tr>
             `;
@@ -2871,6 +2920,7 @@
 
     function updateDashboard() {
       renderSlicers();
+      updateDataSourceIndicator();
       const filtered = getFilteredRecords();
       renderKPIs(filtered);
       renderWeeklyChart(filtered);
@@ -2891,6 +2941,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       state.records = buildBaselineRecords();
+      state.dataSourceLabel = 'Baseline Demo';
       loadSyncSettings();
       setupAutoRefreshTimer();
       initMeetingControlsFromData();
