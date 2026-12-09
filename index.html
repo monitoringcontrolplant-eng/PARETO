@@ -574,12 +574,12 @@
           </div>
         </div>
 
-        <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-end font-ui text-xs bg-[#151515]">
+        <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end font-ui text-xs bg-[#151515]">
           <!-- Start Date -->
           <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-gray-300 mb-1">DARI TANGGAL (START)</label>
             <input type="date" id="meeting-start-date" onchange="renderMeetingView()"
-                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
+                   class="w-full px-2 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
           </div>
 
           <!-- Cut-Off Date + Quick Buttons -->
@@ -598,14 +598,23 @@
               </div>
             </div>
             <input type="date" id="meeting-cutoff-date" onchange="renderMeetingView()"
-                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border-2 border-[#F5B800] text-white font-semibold outline-none" />
+                   class="w-full px-2 py-1.5 rounded bg-[#0A0A0A] border-2 border-[#F5B800] text-white font-semibold outline-none" />
+          </div>
+
+          <!-- PIT Filter -->
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">PIT</label>
+            <select id="meeting-pit-select" onchange="renderMeetingView()"
+                    class="w-full px-1.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+              <option value="ALL">ALL</option>
+            </select>
           </div>
 
           <!-- Cluster Filter -->
           <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-gray-300 mb-1">CLUSTER (COL B)</label>
             <select id="meeting-cluster-select" onchange="renderMeetingView()"
-                    class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+                    class="w-full px-2 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
               <option value="ALL">ALL CLUSTER</option>
             </select>
           </div>
@@ -614,7 +623,7 @@
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-gray-300 mb-1">SECTION</label>
             <select id="meeting-section-select" onchange="renderMeetingView()"
-                    class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+                    class="w-full px-1.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
               <option value="ALL">ALL</option>
             </select>
           </div>
@@ -623,7 +632,7 @@
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-gray-300 mb-1">STATUS</label>
             <select id="meeting-status-select" onchange="renderMeetingView()"
-                    class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
+                    class="w-full px-1.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none">
               <option value="ALL">ALL</option>
               <option value="CLOSED">RFU</option>
               <option value="OPEN">OPEN</option>
@@ -631,14 +640,14 @@
           </div>
 
           <!-- Search Unit / Model -->
-          <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold text-gray-300 mb-1">CARI UNIT / MODEL</label>
-            <input type="text" id="meeting-unit-search" oninput="renderMeetingView()" placeholder="Contoh: HT811 / CMT 106..."
-                   class="w-full px-2.5 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-bold text-gray-300 mb-1">UNIT/MODEL</label>
+            <input type="text" id="meeting-unit-search" oninput="renderMeetingView()" placeholder="HT811..."
+                   class="w-full px-2 py-1.5 rounded bg-[#0A0A0A] border border-gray-600 focus:border-[#F5B800] text-gray-100 outline-none" />
           </div>
 
           <!-- Reset Button -->
-          <div class="lg:col-span-1 flex gap-1">
+          <div class="lg:col-span-1 flex">
             <button onclick="resetMeetingFilters()" title="Reset Filter Meeting"
                     class="w-full py-1.5 px-2 rounded bg-[#2A2A2A] hover:bg-[#3A3A3A] text-[#F5B800] border border-[#F5B800]/50 font-bold transition cursor-pointer">
               Reset
@@ -2204,6 +2213,15 @@
         cutoffEl.value = latestDate;
       }
 
+      const pitSel = document.getElementById('meeting-pit-select');
+      if (pitSel) {
+        const pits = Array.from(new Set(
+          state.records.map(r => (r.Pit || '').trim()).filter(v => !INVALID_FILTER_VALUES.includes(v.toUpperCase()))
+        )).sort();
+        pitSel.innerHTML = `<option value="ALL">ALL PIT</option>` +
+          pits.map(p => `<option value="${escapeHtmlAttr(p)}">${p}</option>`).join('');
+      }
+
       const clusterSel = document.getElementById('meeting-cluster-select');
       if (clusterSel) {
         const clusters = Array.from(new Set(
@@ -2277,6 +2295,7 @@
     function getMeetingFilteredData() {
       const startDate = (document.getElementById('meeting-start-date')?.value || '').trim();
       const cutoffDate = (document.getElementById('meeting-cutoff-date')?.value || '').trim();
+      const pitFilter = document.getElementById('meeting-pit-select')?.value || 'ALL';
       const clusterFilter = document.getElementById('meeting-cluster-select')?.value || 'ALL';
       const sectionFilter = document.getElementById('meeting-section-select')?.value || 'ALL';
       const statusFilter = document.getElementById('meeting-status-select')?.value || 'ALL';
@@ -2286,6 +2305,7 @@
         if (!isValidComponentValue(r.Component)) return false;
         if (startDate && r.DateISO && r.DateISO < startDate) return false;
         if (cutoffDate && r.DateISO && r.DateISO > cutoffDate) return false;
+        if (pitFilter !== 'ALL' && r.Pit !== pitFilter) return false;
         if (clusterFilter !== 'ALL' && r.Cluster !== clusterFilter) return false;
         if (sectionFilter !== 'ALL' && r.Section !== sectionFilter) return false;
         if (statusFilter !== 'ALL' && r.Status !== statusFilter) return false;
@@ -2374,6 +2394,7 @@
         startDate,
         cutoffDate,
         rangeTxt,
+        pitFilter,
         clusterFilter,
         sectionFilter,
         statusFilter,
@@ -2395,7 +2416,7 @@
 
       const summaryTag = document.getElementById('meeting-cutoff-summary-tag');
       if (summaryTag) {
-        summaryTag.textContent = `Cut-Off: ${data.rangeTxt} | ${data.clusterFilter} | ${data.sectionFilter} | Status: ${data.statusFilter}`;
+        summaryTag.textContent = `Cut-Off: ${data.rangeTxt} | PIT: ${data.pitFilter} | ${data.clusterFilter} | ${data.sectionFilter} | Status: ${data.statusFilter}`;
       }
 
       document.getElementById('mtg-kpi-freq').textContent = `${Math.round(data.totalFreq).toLocaleString('id-ID')} CASE`;
@@ -2687,7 +2708,7 @@
       const snap = getMeetingFilteredData();
       state.reportSnapshot = snap;
 
-      const filterSummary = `Periode: ${snap.rangeTxt} | Status: ${snap.statusFilter} | Cluster: ${snap.clusterFilter} | Section: ${snap.sectionFilter}`;
+      const filterSummary = `Periode: ${snap.rangeTxt} | PIT: ${snap.pitFilter} | Status: ${snap.statusFilter} | Cluster: ${snap.clusterFilter} | Section: ${snap.sectionFilter}`;
       document.getElementById('rpt-active-filter-banner').textContent = filterSummary;
       document.getElementById('rpt-slide1-period').textContent = filterSummary;
       document.getElementById('rpt-slide2-tag').textContent = filterSummary;
@@ -2764,7 +2785,7 @@
       if (notesEl && (forceResetNotes || !notesEl.value.trim() || notesEl.dataset.autoGenerated === 'true')) {
         const topU = snap.unitList[0];
         const summaryLines = [
-          `• Pada periode cut-off ${snap.rangeTxt} (Status: ${snap.statusFilter}), tercatat total ${Math.round(snap.totalFreq)} case breakdown valid dengan durasi ${snap.totalDur.toFixed(1)} jam (MTTR ${snap.mttr.toFixed(1)} jam/case, MTBF ${snap.mtbf.toFixed(1)} jam).`,
+          `• Pada periode cut-off ${snap.rangeTxt} (PIT: ${snap.pitFilter}, Status: ${snap.statusFilter}), tercatat total ${Math.round(snap.totalFreq)} case breakdown valid dengan durasi ${snap.totalDur.toFixed(1)} jam (MTTR ${snap.mttr.toFixed(1)} jam/case, MTBF ${snap.mtbf.toFixed(1)} jam).`,
           topCl ? `• Kontributor cluster terbesar adalah ${topCl.name} sebesar ${topCl.dur.toFixed(1)} jam (${Math.round(topCl.freq)} case), dengan dominasi gangguan pada kompartmen ${topCmp ? topCmp.name : '-'}.` : '',
           topU ? `• Unit dengan downtime tertinggi adalah ${topU.code} (${topU.model}) sebesar ${topU.dur.toFixed(1)} jam (${Math.round(topU.freq)} case), dengan ${new Set(snap.repeatList.map(r => r.code)).size} unit terdeteksi mengalami repeat breakdown.` : ''
         ].filter(Boolean).join('\n');
@@ -2834,7 +2855,7 @@
       const reportTitle = document.getElementById('rpt-custom-title')?.value || 'LAPORAN ANALISA PARETO BREAKDOWN & PROGRAM KERJA PLANT';
       const authorText = document.getElementById('rpt-author-input')?.value || 'Plant Engineering — MHU Project (PT. BSS)';
       const execNotes = document.getElementById('rpt-exec-notes')?.value || '';
-      const filterSubtitle = `Cut-Off: ${snap.rangeTxt}  |  Status: ${snap.statusFilter}  |  Cluster: ${snap.clusterFilter}  |  Section: ${snap.sectionFilter}`;
+      const filterSubtitle = `Cut-Off: ${snap.rangeTxt}  |  PIT: ${snap.pitFilter}  |  Status: ${snap.statusFilter}  |  Cluster: ${snap.clusterFilter}  |  Section: ${snap.sectionFilter}`;
 
       const BG_DARK = '111111';
       const CARD_DARK = '1C1C1C';
