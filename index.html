@@ -800,6 +800,7 @@
                 <th class="py-2.5 px-3 font-bold text-right">KUMULATIF</th>
                 <th class="py-2.5 px-3 font-bold">KOMPARTMEN DOMINAN</th>
                 <th class="py-2.5 px-3 font-bold">PROBLEM / DETAIL JOB TERAKHIR</th>
+                <th class="py-2.5 px-3 font-bold">JOB TERAKHIR</th>
               </tr>
             </thead>
             <tbody id="mtg-units-tbody" class="divide-y divide-slate-200 text-slate-800 bg-white"></tbody>
@@ -1210,7 +1211,7 @@
       },
       'HYDRAULIC SYSTEM': {
         rootCause: 'Hose hydraulic pecah akibat pressure spike & rubbing antar hose.',
-        program: '1. Pemasangan spiral guard & clamp pada titik gesek hose utama.\n2. Pengecekan pressure relief valve & kebersihan oli hidrolik.\n3. Standarisasi crimping hose cadangan di workshop.',
+        program: '1. Pemasangan spiral guard & clamp pada titik gesek hose utama.\n2. Pengekan pressure relief valve & kebersihan oli hidrolik.\n3. Standarisasi crimping hose cadangan di workshop.',
         pic: 'Hydraulic & A2B Foreman'
       },
       'TRANSMISSION': {
@@ -1549,7 +1550,9 @@
           const secVal = cleanAndStandardizeLabel(cols[idxMap.section]);
           const pitVal = cleanAndStandardizeLabel(cols[idxMap.pit]);
           const codeVal = cleanAndStandardizeLabel(cols[idxMap.codeNumber] || modelVal || 'UNKNOWN');
-          const probVal = (cols[idxMap.problem] || cols[idxMap.detailJob] || '-').trim();
+          const detailJobVal = (cols[idxMap.detailJob] || '').trim();
+          const probVal = (cols[idxMap.problem] || detailJobVal || '-').trim();
+          const lastJobVal = (detailJobVal || probVal || '-').trim();
           const repairVal = (cols[idxMap.perbaikan] || '').trim();
           const statusVal = normalizeStatusRFU(cols[idxMap.statusRfu]);
           const rootCauseVal = classifyRootCause(probVal, repairVal, compVal);
@@ -1576,6 +1579,7 @@
             Component: compVal,
             SubComponent: subVal,
             Problem: probVal,
+            DetailJob: lastJobVal,
             Frequency_Case: 1,
             Duration_Hour: durHours
           });
@@ -1606,6 +1610,7 @@
             Component: compVal,
             SubComponent: subVal,
             Problem: '-',
+            DetailJob: '-',
             Frequency_Case: parseFloat(cols[7]) || 1,
             Duration_Hour: parseDurationToHours(cols[8])
           });
@@ -1805,16 +1810,16 @@
       ];
 
       const components = [
-        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], prob: 'Tyre cut & replace rim fitting', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 165 },
-        { comp: 'ELECTRICAL SYSTEM', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], prob: 'Short circuit harness & sensor fault', cause: 'ELECTRICAL / SENSOR', baseFreq: 20, baseDur: 110 },
-        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], prob: 'Low power & fuel pressure drop', cause: 'OVERHEAT / FLUID & FILTER', baseFreq: 24, baseDur: 135 },
-        { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], prob: 'AC compressor tidak dingin / lampu kerja mati', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 85 },
-        { comp: 'BRAKE SYSTEM', subs: ['SLACK ADJUSTER & FITTING PARTS', 'BRAKE VALVE & AIR PIPING', 'LINING ASSY'], prob: 'Air pressure leak pada brake valve', cause: 'LEAKAGE / HOSE & SEAL', baseFreq: 11, baseDur: 78 },
-        { comp: 'SUSPENSION SYSTEM', subs: ['TORQUE ROD & CROSS ROD', 'SPRING & SHOCK ABSORBER', 'BUSHING'], prob: 'Torque rod bushing aus / patah', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 8, baseDur: 74 },
-        { comp: 'CABIN & CHASSIS', subs: ['CAB BASE', 'DOOR & LATCH', 'MIRROR ASSY'], prob: 'Door lock & mounting cabin kendor', cause: 'MISS-OPERATION / ACCIDENT', baseFreq: 7, baseDur: 55 },
-        { comp: 'ATTACHMENT & WORK EQUIPMENT', subs: ['TOOTH BUCKET', 'BOOM & ARM', 'CYLINDER HYDRAULIC'], prob: 'Seal cylinder boom bocor', cause: 'LEAKAGE / HOSE & SEAL', baseFreq: 7, baseDur: 88 },
-        { comp: 'HYDRAULIC SYSTEM', subs: ['HOSE PIPING & FILTER', 'HYD TANK', 'HYD PUMP'], prob: 'Hose main pump burst', cause: 'LEAKAGE / HOSE & SEAL', baseFreq: 8, baseDur: 95 },
-        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], prob: 'Transmission overheat / slip gear', cause: 'OVERHEAT / FLUID & FILTER', baseFreq: 7, baseDur: 118 }
+        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], prob: 'Tyre cut & replace rim fitting', job: 'Replace tyre & rim fitting', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 165 },
+        { comp: 'ELECTRICAL SYSTEM', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], prob: 'Short circuit harness & sensor fault', job: 'Repair wiring harness & sensor', cause: 'ELECTRICAL / SENSOR', baseFreq: 20, baseDur: 110 },
+        { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], prob: 'Low power & fuel pressure drop', job: 'Replace fuel filter & check rail pressure', cause: 'OVERHEAT / FLUID & FILTER', baseFreq: 24, baseDur: 135 },
+        { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], prob: 'AC compressor tidak dingin / lampu kerja mati', job: 'Service AC & ganti lampu kerja', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 85 },
+        { comp: 'BRAKE SYSTEM', subs: ['SLACK ADJUSTER & FITTING PARTS', 'BRAKE VALVE & AIR PIPING', 'LINING ASSY'], prob: 'Air pressure leak pada brake valve', job: 'Overhaul brake valve & leak test', cause: 'LEAKAGE / HOSE & SEAL', baseFreq: 11, baseDur: 78 },
+        { comp: 'SUSPENSION SYSTEM', subs: ['TORQUE ROD & CROSS ROD', 'SPRING & SHOCK ABSORBER', 'BUSHING'], prob: 'Torque rod bushing aus / patah', job: 'Replace torque rod & bushing', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 8, baseDur: 74 },
+        { comp: 'CABIN & CHASSIS', subs: ['CAB BASE', 'DOOR & LATCH', 'MIRROR ASSY'], prob: 'Door lock & mounting cabin kendor', job: 'Tighten cabin mount & adjust door latch', cause: 'MISS-OPERATION / ACCIDENT', baseFreq: 7, baseDur: 55 },
+        { comp: 'ATTACHMENT & WORK EQUIPMENT', subs: ['TOOTH BUCKET', 'BOOM & ARM', 'CYLINDER HYDRAULIC'], prob: 'Seal cylinder boom bocor', job: 'Reseal cylinder boom & top up oil', cause: 'LEAKAGE / HOSE & SEAL', baseFreq: 7, baseDur: 88 },
+        { comp: 'HYDRAULIC SYSTEM', subs: ['HOSE PIPING & FILTER', 'HYD TANK', 'HYD PUMP'], prob: 'Hose main pump burst', job: 'Crimping & replace main pump hose', cause: 'LEAKAGE / HOSE & SEAL', baseFreq: 8, baseDur: 95 },
+        { comp: 'TRANSMISSION', subs: ['T/M CASE & MOUNTING', 'PTO ASSEMBLY', 'CLUTCH PACK'], prob: 'Transmission overheat / slip gear', job: 'Flush T/M oil & check clutch pressure', cause: 'OVERHEAT / FLUID & FILTER', baseFreq: 7, baseDur: 118 }
       ];
 
       const weeks = ['WEEK 1', 'WEEK 2', 'WEEK 3', 'WEEK 4', 'WEEK 5'];
@@ -1852,6 +1857,7 @@
                 Component: cmp.comp,
                 SubComponent: sub,
                 Problem: cmp.prob,
+                DetailJob: cmp.job,
                 Frequency_Case: freq,
                 Duration_Hour: dur
               });
@@ -2411,7 +2417,8 @@
             dur: 0,
             compMap: {},
             latestDate: r.DateISO || '',
-            latestProblem: r.Problem || '-'
+            latestProblem: r.Problem || '-',
+            lastJob: r.DetailJob || r.Problem || '-'
           };
         }
         const u = unitMap[uKey];
@@ -2419,9 +2426,13 @@
         u.dur += r.Duration_Hour || 0;
         if (r.Status === 'OPEN') u.status = 'OPEN';
         u.compMap[cmpKey] = (u.compMap[cmpKey] || 0) + (state.meetingSort === 'dur' ? (r.Duration_Hour || 0) : (r.Frequency_Case || 0));
-        if ((r.DateISO || '') >= u.latestDate && r.Problem && r.Problem !== '-') {
-          u.latestDate = r.DateISO;
-          u.latestProblem = r.Problem;
+        if ((r.DateISO || '') >= u.latestDate) {
+          u.latestDate = r.DateISO || u.latestDate;
+          if (r.Problem && r.Problem !== '-') u.latestProblem = r.Problem;
+          const jobCandidate = (r.DetailJob || r.Problem || '').trim();
+          if (jobCandidate && jobCandidate !== '-') {
+            u.lastJob = r.DateISO ? `${r.DateISO} — ${jobCandidate}` : jobCandidate;
+          }
         }
       });
 
@@ -2596,7 +2607,7 @@
       let runningUnitPct = 0;
 
       tbody.innerHTML = data.unitList.length === 0
-        ? `<tr><td colspan="12" class="py-8 text-center text-slate-500">Tidak ada data unit untuk filter cut-off ini.</td></tr>`
+        ? `<tr><td colspan="13" class="py-8 text-center text-slate-500">Tidak ada data unit untuk filter cut-off ini.</td></tr>`
         : data.unitList.slice(0, 50).map((u, idx) => {
             const topComp = Object.entries(u.compMap).sort((a, b) => b[1] - a[1])[0]?.[0] || '-';
             const numer = state.meetingSort === 'dur' ? u.dur : u.freq;
@@ -2622,6 +2633,7 @@
                 <td class="py-2 px-3 text-right font-bold text-emerald-700 whitespace-nowrap">${runningUnitPct.toFixed(1)}%</td>
                 <td class="py-2 px-3 font-semibold text-slate-800 whitespace-nowrap">${topComp}</td>
                 <td class="py-2 px-3 text-slate-700 max-w-xs truncate" title="${escapeHtmlAttr(u.latestProblem)}">${u.latestProblem}</td>
+                <td class="py-2 px-3 text-slate-800 font-medium max-w-xs truncate" title="${escapeHtmlAttr(u.lastJob || '-')}">${u.lastJob || '-'}</td>
               </tr>
             `;
           }).join('');
