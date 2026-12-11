@@ -29,6 +29,7 @@
       color: #F3F4F6;
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
       overflow-x: hidden;
+      transition: background-color 0.22s ease, color 0.22s ease;
     }
 
     .font-ui {
@@ -120,6 +121,141 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
     }
 
+    /* ==================== CLEAN CORPORATE LIGHT MODE (ALL TABS) ==================== */
+    body.light-mode {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+
+    body.light-mode ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+    }
+    body.light-mode ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+    }
+
+    body.light-mode input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: none;
+    }
+
+    /* Top utility bar & tabs */
+    body.light-mode .no-print.bg-\[\#101010\] {
+      background-color: #E2E8F0 !important;
+      border-color: #CBD5E1 !important;
+    }
+    body.light-mode .tab-btn:not(.bg-\[\#F5B800\]):not(.bg-emerald-400) {
+      background-color: #FFFFFF !important;
+      color: #334155 !important;
+      border-color: #CBD5E1 !important;
+    }
+
+    /* Panel cards & slide cards */
+    body.light-mode .panel-card,
+    body.light-mode .slide-preview-card {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06) !important;
+    }
+
+    /* Slicer containers & dark inner boxes */
+    body.light-mode [id$="-slicer-list"],
+    body.light-mode .bg-\[\#181818\],
+    body.light-mode .bg-\[\#202020\],
+    body.light-mode .bg-\[\#151515\],
+    body.light-mode .bg-\[\#141414\],
+    body.light-mode .bg-\[\#121212\],
+    body.light-mode .bg-\[\#111111\],
+    body.light-mode .bg-\[\#0D0D0D\],
+    body.light-mode .bg-\[\#090909\],
+    body.light-mode .bg-\[\#1B1B1B\] {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+    }
+
+    body.light-mode .slicer-inactive {
+      background-color: #E2E8F0 !important;
+      color: #1E293B !important;
+      border: 1px solid #CBD5E1;
+    }
+
+    body.light-mode .slicer-active {
+      background-color: #0F172A !important;
+      color: #FACC15 !important;
+      box-shadow: 0 0 0 1px #0F172A !important;
+    }
+
+    /* Inputs & selects */
+    body.light-mode input:not([type="checkbox"]),
+    body.light-mode select,
+    body.light-mode textarea {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+      border-color: #94A3B8 !important;
+    }
+
+    /* Tables */
+    body.light-mode table {
+      background-color: #FFFFFF !important;
+      color: #0F172A !important;
+    }
+    body.light-mode thead {
+      background-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    body.light-mode tbody {
+      background-color: #FFFFFF !important;
+      color: #1E293B !important;
+    }
+    body.light-mode tr {
+      border-color: #E2E8F0 !important;
+    }
+    body.light-mode tbody tr:hover {
+      background-color: #F1F5F9 !important;
+    }
+
+    /* Text & accent contrast tuning on light background */
+    body.light-mode .text-white {
+      color: #0F172A !important;
+    }
+    body.light-mode .text-gray-100,
+    body.light-mode .text-gray-200 {
+      color: #1E293B !important;
+    }
+    body.light-mode .text-gray-300,
+    body.light-mode .text-gray-400 {
+      color: #475569 !important;
+    }
+    body.light-mode .text-\[\#F5B800\],
+    body.light-mode .text-\[\#F5B800\]\/95,
+    body.light-mode .text-amber-300,
+    body.light-mode .text-amber-400 {
+      color: #B45309 !important;
+    }
+    body.light-mode .text-orange-300,
+    body.light-mode .text-orange-400 {
+      color: #C2410C !important;
+    }
+    body.light-mode .text-blue-300,
+    body.light-mode .text-blue-400 {
+      color: #1D4ED8 !important;
+    }
+    body.light-mode .text-emerald-300,
+    body.light-mode .text-emerald-400 {
+      color: #047857 !important;
+    }
+    body.light-mode .text-rose-300,
+    body.light-mode .text-rose-400 {
+      color: #BE123C !important;
+    }
+
+    /* Keep gold header bar & project badge high-contrast */
+    body.light-mode .gold-header-bar,
+    body.light-mode .gold-header-bar * {
+      color: #090909 !important;
+    }
+
     /* PRINT / PDF STYLES */
     @media print {
       @page {
@@ -199,6 +335,10 @@
       <span id="active-filter-badge" class="hidden sm:inline-block text-[11px] text-amber-400 bg-amber-950/50 border border-amber-700/40 px-2.5 py-0.5 rounded">
         Filter: 2026 | DES | MTD
       </span>
+      <button onclick="toggleThemeMode()" id="theme-toggle-btn" title="Ganti Tema Dark / Clean Light Mode untuk semua tab" class="select-none px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/50 font-semibold flex items-center gap-1 transition cursor-pointer">
+        <span id="theme-toggle-icon">☀️</span>
+        <span id="theme-toggle-label">Light Mode</span>
+      </button>
       <button onclick="syncFromGoogleSheet(true)" id="btn-sync-sheet" title="Sinkronisasi langsung dari Google Sheets" class="select-none px-2.5 py-1 rounded bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-500/40 font-semibold flex items-center gap-1 transition cursor-pointer">
         <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -1074,6 +1214,33 @@
   </div>
 
   <script>
+    const STORAGE_KEY_THEME = 'mhu_pareto_theme_mode_v1';
+
+    function applyThemeUI(isLight) {
+      document.body.classList.toggle('light-mode', isLight);
+      const iconEl = document.getElementById('theme-toggle-icon');
+      const labelEl = document.getElementById('theme-toggle-label');
+      if (iconEl) iconEl.textContent = isLight ? '🌙' : '☀️';
+      if (labelEl) labelEl.textContent = isLight ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function toggleThemeMode() {
+      const nextIsLight = !document.body.classList.contains('light-mode');
+      applyThemeUI(nextIsLight);
+      try {
+        localStorage.setItem(STORAGE_KEY_THEME, nextIsLight ? 'light' : 'dark');
+      } catch (e) {}
+    }
+
+    function initThemeMode() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_THEME);
+        applyThemeUI(saved === 'light');
+      } catch (e) {
+        applyThemeUI(false);
+      }
+    }
+
     const YEARS = ['2024', '2025', '2026'];
     const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
     const INVALID_FILTER_VALUES = ['', '-', '#N/A', 'N/A', 'NULL', 'ALL', 'NONE', 'UNSPECIFIED'];
@@ -3464,6 +3631,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initThemeMode();
       state.records = buildBaselineRecords();
       state.dataSourceLabel = 'Baseline Demo';
       loadSyncSettings();
