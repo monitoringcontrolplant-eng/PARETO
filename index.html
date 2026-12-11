@@ -203,7 +203,7 @@
         4. ALL PAGES (FULL VIEW)
       </button>
       <button onclick="switchTab('meeting')" id="tab-meeting" class="tab-btn select-none px-3 py-1 rounded font-bold bg-amber-50 text-amber-900 border border-amber-400 hover:bg-amber-100 cursor-pointer flex items-center gap-1">
-        <span>📊 5. MEETING DIREKSI &amp; REPEAT BD</span>
+        <span>📊 5. BAHAN MEETING &amp; REPEAT BD</span>
       </button>
       <button onclick="switchTab('report')" id="tab-report" class="tab-btn select-none px-3 py-1 rounded font-bold bg-emerald-50 text-emerald-900 border border-emerald-400 hover:bg-emerald-100 cursor-pointer flex items-center gap-1">
         <span>📑 6. KELOLA LAPORAN (PPT / PDF)</span>
@@ -580,14 +580,14 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 5: MEETING DIREKSI (CUT-OFF, REPEAT BD & HIGH PARETO UNIT) ==================== -->
+    <!-- ==================== VIEW 5: BAHAN MEETING (CUT-OFF, REPEAT BD & HIGH PARETO UNIT) ==================== -->
     <section id="section-meeting" class="hidden space-y-3">
 
       <!-- EXECUTIVE CUT-OFF CONTROL BAR -->
       <div class="panel-card rounded border-2 border-amber-400 overflow-hidden">
         <div class="gold-header-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
-            <span>📋 BOARD OF DIRECTORS MEETING — EXECUTIVE PARETO, REPEAT BREAKDOWN &amp; CUT-OFF MONITOR</span>
+            <span>📋 BAHAN MEETING — PARETO, REPEAT BREAKDOWN &amp; CUT-OFF MONITOR</span>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div id="meeting-cutoff-summary-tag" class="text-xs font-ui font-bold bg-slate-950 text-[#F5B800] px-2.5 py-0.5 rounded">
@@ -602,9 +602,9 @@
         <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end font-ui text-xs bg-slate-50">
           <!-- Start Date -->
           <div class="lg:col-span-2">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">DARI TANGGAL (START)</label>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">DARI TANGGAL (START)</label>
             <input type="date" id="meeting-start-date" onchange="renderMeetingView()"
-                   class="w-full px-2 py-1.5 rounded bg-white border border-slate-300 focus:border-amber-500 text-slate-900 outline-none" />
+                   class="w-full px-2 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none" />
           </div>
 
           <!-- Cut-Off Date + Quick Buttons -->
@@ -628,9 +628,9 @@
 
           <!-- PIT Filter -->
           <div class="lg:col-span-1">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">PIT</label>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">PIT</label>
             <select id="meeting-pit-select" onchange="renderMeetingView()"
-                    class="w-full px-1.5 py-1.5 rounded bg-white border border-slate-300 focus:border-amber-500 text-slate-900 outline-none">
+                    class="w-full px-1.5 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none">
               <option value="ALL">ALL</option>
             </select>
           </div>
@@ -646,27 +646,27 @@
 
           <!-- Cluster Filter -->
           <div class="lg:col-span-1">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">CLUSTER</label>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">CLUSTER</label>
             <select id="meeting-cluster-select" onchange="renderMeetingView()"
-                    class="w-full px-1.5 py-1.5 rounded bg-white border border-slate-300 focus:border-amber-500 text-slate-900 outline-none">
+                    class="w-full px-1.5 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none">
               <option value="ALL">ALL CLUSTER</option>
             </select>
           </div>
 
           <!-- Section Filter -->
           <div class="lg:col-span-1">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">SECTION</label>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">SECTION</label>
             <select id="meeting-section-select" onchange="renderMeetingView()"
-                    class="w-full px-1.5 py-1.5 rounded bg-white border border-slate-300 focus:border-amber-500 text-slate-900 outline-none">
+                    class="w-full px-1.5 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none">
               <option value="ALL">ALL</option>
             </select>
           </div>
 
           <!-- Status Filter -->
           <div class="lg:col-span-1">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">STATUS</label>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">STATUS</label>
             <select id="meeting-status-select" onchange="renderMeetingView()"
-                    class="w-full px-1.5 py-1.5 rounded bg-white border border-slate-300 focus:border-amber-500 text-slate-900 outline-none">
+                    class="w-full px-1.5 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none">
               <option value="ALL">ALL</option>
               <option value="CLOSED">RFU</option>
               <option value="OPEN">OPEN</option>
@@ -675,15 +675,15 @@
 
           <!-- Search Code Unit / Model -->
           <div class="lg:col-span-1">
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">CODE UNIT</label>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">CODE UNIT</label>
             <input type="text" id="meeting-unit-search" oninput="renderMeetingView()" placeholder="HT811..."
-                   class="w-full px-2 py-1.5 rounded bg-white border border-slate-300 focus:border-amber-500 text-slate-900 outline-none" />
+                   class="w-full px-2 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none" />
           </div>
 
           <!-- Reset Button -->
           <div class="lg:col-span-1 flex">
             <button onclick="resetMeetingFilters()" title="Reset Filter Meeting"
-                    class="w-full py-1.5 px-2 rounded bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-400 font-bold transition cursor-pointer">
+                    class="w-full py-1.5 px-2 rounded bg-slate-200 hover:bg-slate-300 text-slate-900 border-2 border-amber-500 font-bold transition cursor-pointer">
               Reset
             </button>
           </div>
@@ -786,7 +786,7 @@
       <div class="panel-card rounded overflow-hidden">
         <div class="gold-header-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <span class="text-sm sm:text-base font-extrabold tracking-wider">
-            DETAIL UNIT PARETO TINGGI — SIAP PRESENTASI DIREKSI
+            DETAIL UNIT PARETO TINGGI — SIAP BAHAN MEETING
           </span>
           <span id="mtg-table-count" class="text-xs font-ui font-bold text-slate-950">
             Menampilkan 0 unit
@@ -819,14 +819,14 @@
 
     </section>
 
-    <!-- ==================== VIEW 6: KELOLA LAPORAN DIREKSI (PPT / PDF & PROGRAM KERJA) ==================== -->
+    <!-- ==================== VIEW 6: KELOLA LAPORAN MEETING (PPT / PDF & PROGRAM KERJA) ==================== -->
     <section id="section-report" class="hidden space-y-4">
 
       <!-- TOP CONTROL BAR (NO-PRINT) -->
       <div class="no-print panel-card rounded border-2 border-emerald-500 overflow-hidden">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
-            <span>📑 6. KELOLA LAPORAN DIREKSI — PREVIEW, REVISI PROGRAM KERJA &amp; EXPORT PPT / PDF</span>
+            <span>📑 6. KELOLA LAPORAN MEETING — PREVIEW, REVISI PROGRAM KERJA &amp; EXPORT PPT / PDF</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 font-ui text-xs">
             <button onclick="syncReportFromCutoff(true)" class="px-3 py-1.5 rounded bg-slate-950 hover:bg-slate-900 text-[#F5B800] font-bold cursor-pointer">
@@ -859,11 +859,11 @@
         </div>
       </div>
 
-      <!-- ==================== SLIDE 1: EXECUTIVE SUMMARY & PARETO CLUSTER / KOMPARTMEN ==================== -->
+      <!-- ==================== SLIDE 1: RINGKASAN UTAMA & PARETO CLUSTER / KOMPARTMEN ==================== -->
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
         <div class="border-b-2 border-[#E5A800] pb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="text-xs font-ui font-bold text-amber-700 tracking-wider">SLIDE 1 / 3 • EXECUTIVE SUMMARY &amp; PARETO BREAKDOWN</div>
+            <div class="text-xs font-ui font-bold text-amber-700 tracking-wider">SLIDE 1 / 3 • RINGKASAN UTAMA &amp; PARETO BREAKDOWN</div>
             <h2 id="rpt-slide1-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-wide mt-0.5">
               LAPORAN ANALISA PARETO BREAKDOWN &amp; PROGRAM KERJA PLANT
             </h2>
@@ -915,10 +915,10 @@
           </div>
         </div>
 
-        <!-- EDITABLE EXECUTIVE HIGHLIGHT NOTES -->
+        <!-- EDITABLE HIGHLIGHT NOTES -->
         <div class="bg-amber-50/70 border border-amber-300 rounded p-3 font-ui text-xs">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-bold text-amber-900">✍️ EXECUTIVE HIGHLIGHT / CATATAN PLANT ENGINEER (DAPAT DIREVISI):</span>
+            <span class="font-bold text-amber-900">✍️ HIGHLIGHT / CATATAN PLANT ENGINEER (DAPAT DIREVISI):</span>
             <span class="no-print text-[10px] text-slate-500">Teks ini ikut masuk ke Slide 1 PPT &amp; PDF</span>
           </div>
           <textarea id="rpt-exec-notes" rows="3"
@@ -2263,7 +2263,7 @@
     function closeDataModal() { document.getElementById('data-modal').classList.add('hidden'); }
 
     // =========================================================================
-    // MEETING DIREKSI VIEW (TAB 5)
+    // BAHAN MEETING VIEW (TAB 5)
     // =========================================================================
     function initMeetingControlsFromData() {
       const validDates = state.records
@@ -2663,7 +2663,7 @@
     }
 
     // =========================================================================
-    // TAB 6: KELOLA LAPORAN DIREKSI (PREVIEW, REVISI PROGRAM KERJA & EXPORT PPTX/PDF)
+    // TAB 6: KELOLA LAPORAN MEETING (PREVIEW, REVISI PROGRAM KERJA & EXPORT PPTX/PDF)
     // =========================================================================
     function openReportFromMeeting() {
       switchTab('report');
@@ -3026,7 +3026,7 @@
       }
 
       s1.addShape(pptx.ShapeType.rect, { x: 0.35, y: 5.72, w: 12.63, h: 1.45, fill: { color: CARD_DARK }, line: { color: GOLD, pt: 1 } });
-      s1.addText('EXECUTIVE HIGHLIGHT:', { x: 0.5, y: 5.78, w: 12.2, h: 0.25, fontSize: 10, bold: true, color: GOLD });
+      s1.addText('HIGHLIGHT ANALISA:', { x: 0.5, y: 5.78, w: 12.2, h: 0.25, fontSize: 10, bold: true, color: GOLD });
       s1.addText(execNotes, { x: 0.5, y: 6.04, w: 12.2, h: 1.05, fontSize: 10, color: 'F3F4F6', valign: 'top' });
 
       // -------------------- SLIDE 2 --------------------
