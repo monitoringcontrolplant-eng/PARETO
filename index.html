@@ -125,6 +125,13 @@
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
 
+    .daily-review-table th,
+    .daily-review-table td {
+      border: 1px solid #94A3B8;
+      padding: 6px 8px;
+      vertical-align: top;
+    }
+
     /* ==================== OPTIONAL DARK MODE OVERRIDE (WHEN TOGGLED) ==================== */
     body.dark-mode {
       background-color: #070707 !important;
@@ -161,7 +168,8 @@
       .no-print {
         display: none !important;
       }
-      #section-report {
+      #section-report,
+      #section-daily {
         display: block !important;
       }
       .slide-preview-card {
@@ -207,6 +215,9 @@
       </button>
       <button onclick="switchTab('report')" id="tab-report" class="tab-btn select-none px-3 py-1 rounded font-bold bg-emerald-50 text-emerald-900 border border-emerald-400 hover:bg-emerald-100 cursor-pointer flex items-center gap-1">
         <span>📑 6. KELOLA LAPORAN (PPT / PDF)</span>
+      </button>
+      <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn select-none px-3 py-1 rounded font-bold bg-sky-50 text-sky-900 border border-sky-400 hover:bg-sky-100 cursor-pointer flex items-center gap-1">
+        <span>🗓️ 7. DAILY DEPT REVIEW</span>
       </button>
     </div>
 
@@ -1008,6 +1019,51 @@
 
     </section>
 
+    <!-- ==================== VIEW 7: REVIEW DAILY DEPT PLANT ==================== -->
+    <section id="section-daily" class="hidden space-y-3">
+      <div class="slide-preview-card rounded-lg overflow-hidden p-3 sm:p-4 space-y-3">
+        <!-- HEADER BANNER -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-800 pb-2.5">
+          <div class="flex items-center gap-3">
+            <div class="px-3 py-1.5 rounded bg-red-600 text-white font-extrabold text-xl tracking-wider shadow-2xs">
+              BSS
+            </div>
+            <div>
+              <label class="block text-[10px] font-ui font-bold text-slate-500">TANGGAL REVIEW</label>
+              <input type="date" id="daily-review-date" onchange="renderDailyDeptReview()"
+                     class="px-2 py-1 rounded bg-white border-2 border-amber-500 text-slate-950 font-ui font-bold text-xs outline-none" />
+            </div>
+          </div>
+
+          <div class="text-center flex-1 min-w-[220px]">
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-wide text-slate-900">
+              REVIEW DAILY DEPT PLANT
+            </h2>
+            <div id="daily-review-subtitle" class="text-xs font-ui font-semibold text-slate-600">
+              Rekap Harian per Section &amp; PIT (Tanpa Kolom Schedule)
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 font-ui text-xs no-print">
+            <button onclick="jumpDailyToLatestDate()" class="px-2.5 py-1.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-900 font-bold cursor-pointer">
+              Tanggal Terbaru
+            </button>
+            <button onclick="window.print()" class="px-3 py-1.5 rounded bg-[#F5B800] hover:bg-[#FFD000] text-slate-950 font-extrabold cursor-pointer">
+              🖨 Print / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- DAILY REVIEW MATRIX TABLE -->
+        <div class="overflow-x-auto">
+          <table id="daily-dept-table" class="w-full border-collapse font-ui text-[11px] daily-review-table bg-white text-slate-900">
+            <thead id="daily-dept-thead"></thead>
+            <tbody id="daily-dept-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- FLOATING INTERACTIVE TOOLTIP -->
@@ -1300,6 +1356,7 @@
       records: [],
       reportSnapshot: null,
       reportActionRows: [],
+      dailyRemarks: {},
       sheetSync: {
         url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRsjPDZ7zGv3cMSRed83MUAAUuXgdvA0MwSyZEhtHk_05byU6tJwrDIQ8k_mAGKPVBoTMPRnD1gAWYr/pub?output=csv',
         autoOnLoad: true,
@@ -1349,7 +1406,7 @@
       const intervalSelect = document.getElementById('gsheet-interval-select');
       if (urlInput) state.sheetSync.url = urlInput.value.trim();
       if (autoCheck) state.sheetSync.autoOnLoad = autoCheck.checked;
-      if (intervalSelect) state.sheetSync.intervalMs = Number(intervalSelect.value) || 0;
+      if (intervalSelect) intervalSelect.value = Number(intervalSelect.value) || 0;
       try {
         localStorage.setItem(STORAGE_KEY_SYNC, JSON.stringify(state.sheetSync));
       } catch (e) {}
@@ -1650,6 +1707,7 @@
       state.sheetSync.lastSync = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
       initMeetingControlsFromData();
+      initDailyReviewDateFromData();
       updateDataSourceIndicator();
 
       const statusEl = document.getElementById('upload-status-msg');
@@ -1744,6 +1802,7 @@
       state.dataSourceLabel = 'Baseline Demo';
       state.sheetSync.lastSync = null;
       initMeetingControlsFromData();
+      initDailyReviewDateFromData();
       updateDataSourceIndicator();
       resetFilters();
       const statusEl = document.getElementById('upload-status-msg');
@@ -1808,18 +1867,28 @@
       return Number.isFinite(num) ? num : 0;
     }
 
+    function formatHoursToDayHourMinute(totalHours) {
+      const safeHours = Math.max(0, Number(totalHours) || 0);
+      const totalMinutes = Math.round(safeHours * 60);
+      const days = Math.floor(totalMinutes / (24 * 60));
+      const remAfterDays = totalMinutes % (24 * 60);
+      const hours = Math.floor(remAfterDays / 60);
+      const minutes = remAfterDays % 60;
+      return `${days} Day ${hours} Hour ${minutes} Minute`;
+    }
+
     function buildBaselineRecords() {
       const clusters = [
-        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], units: ['HT81313', 'HT81123', 'HT81089', 'HT81655', 'HT81211'], weight: 1.35, section: 'WHEEL', pit: 'BLP' },
-        { name: 'MINING - HAULING CO', models: ['DFH3310A12', 'DFH3250A02', 'CMT 96'], units: ['DT3301', 'DT3308', 'DT3214', 'DT9602'], weight: 1.05, section: 'DT', pit: 'BLP' },
-        { name: 'MINING - RIPPING & DOZING', models: ['D85E-SS-2', 'D375A-6R', 'SD34-C3 XL'], units: ['DZ8503', 'DZ3751', 'DZ3407'], weight: 0.9, section: 'A2B', pit: 'STK' },
-        { name: 'MINING - LOADING OB', models: ['XE1250', 'XE2000', 'PC1250SP-8R'], units: ['EX1252', 'EX2001', 'EX1258'], weight: 0.82, section: 'A2B', pit: 'STK' },
-        { name: 'MINING - OTHERS', models: ['E6210F', '2638 APZ LT', 'ACTROS 3035 K LT'], units: ['SP6201', 'WT2638', 'LT3035'], weight: 0.72, section: 'SUPPORT', pit: 'BLP' },
-        { name: 'MINING - ROAD MAINTENANCE', models: ['GR3005T', 'GD825A-2', 'RS8200H'], units: ['MG3002', 'MG8254', 'CP8201'], weight: 0.65, section: 'A2B', pit: 'STK' }
+        { name: 'MINING - HAULING OB', models: ['CMT 106', 'RTH 100', 'HD785-7'], units: ['HT81313', 'HT81123', 'HT81089', 'HT81655', 'HT81211'], weight: 1.35, section: 'WHEEL DT', pit: 'BELUMPUR' },
+        { name: 'MINING - HAULING CO', models: ['DFH3310A12', 'DFH3250A02', 'CMT 96'], units: ['DT3301', 'DT3308', 'DT3214', 'DT9602'], weight: 1.05, section: 'WHEEL DT', pit: 'SENTUK' },
+        { name: 'MINING - RIPPING & DOZING', models: ['D85E-SS-2', 'D375A-6R', 'SD34-C3 XL'], units: ['DZ8503', 'DZ3751', 'DZ3407'], weight: 0.9, section: 'A2B', pit: 'BELUMPUR' },
+        { name: 'MINING - LOADING OB', models: ['XE1250', 'XE2000', 'PC1250SP-8R'], units: ['EX1252', 'EX2001', 'EX1258'], weight: 0.82, section: 'A2B', pit: 'SENTUK' },
+        { name: 'MINING - OTHERS', models: ['E6210F', 'VITA G3', 'ACTROS 3035 K LT'], units: ['HT81369', 'HT81348', 'HT81311'], weight: 0.72, section: 'VITA', pit: 'BELUMPUR' },
+        { name: 'MINING - ROAD MAINTENANCE', models: ['GR3005T', 'GD825A-2', 'RS8200H'], units: ['MG3002', 'MG8254', 'CP8201'], weight: 0.65, section: 'SUPPORT', pit: 'SENTUK' }
       ];
 
       const components = [
-        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'TRACK LINK'], prob: 'Tyre cut & replace rim fitting', job: 'Replace tyre & rim fitting', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 165 },
+        { comp: 'UNDERCARRIAGE', subs: ['TYRE & FITTING PARTS', 'WHEEL & FITTING PARTS', 'SIDEWALL IMPACT'], prob: 'Tyre cut & replace rim fitting', job: 'Replace tyre & rim fitting', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 165 },
         { comp: 'ELECTRICAL SYSTEM', subs: ['BATTERY & RELAY SWITCH', 'WIRING HARNESS', 'SENSOR'], prob: 'Short circuit harness & sensor fault', job: 'Repair wiring harness & sensor', cause: 'ELECTRICAL / SENSOR', baseFreq: 20, baseDur: 110 },
         { comp: 'ENGINE', subs: ['ENGINE', 'FUEL PIPING & FILTERS', 'FILTER ASSY'], prob: 'Low power & fuel pressure drop', job: 'Replace fuel filter & check rail pressure', cause: 'OVERHEAT / FLUID & FILTER', baseFreq: 24, baseDur: 135 },
         { comp: 'OPTIONAL ACCESSORIES', subs: ['CAB INTERIOR / OPERATOR SEAT', 'AC ASSY', 'LIGHTING SYSTEM'], prob: 'AC compressor tidak dingin / lampu kerja mati', job: 'Service AC & ganti lampu kerja', cause: 'WEAR & TEAR (KEAUSAN)', baseFreq: 18, baseDur: 85 },
@@ -1844,10 +1913,10 @@
               const freq = Math.max(1, Math.round((cmp.baseFreq * 0.14) * cl.weight * modelScale * weekMult[wk] * wave));
               const dur = Number(((cmp.baseDur * 0.16) * cl.weight * modelScale * weekMult[wk] * wave).toFixed(1));
               const sub = cmp.subs[(compIdx + mIdx) % cmp.subs.length];
-              const pit = (cIdx + wIdx) % 3 === 0 ? 'STK' : cl.pit;
+              const pit = (cIdx + wIdx) % 2 === 0 ? 'SENTUK' : 'BELUMPUR';
               const sec = (mIdx === 2 && cIdx === 0) ? 'TYRE' : cl.section;
               const unitCode = cl.units[(mIdx + compIdx) % cl.units.length];
-              const dayNum = Math.min(28, wIdx * 6 + ((compIdx % 5) + 1));
+              const dayNum = wIdx === 1 ? 10 : Math.min(28, wIdx * 6 + ((compIdx % 5) + 1));
               const dateISO = `2026-12-${String(dayNum).padStart(2, '0')}`;
               const status = (wIdx === 4 && compIdx % 4 === 0) ? 'OPEN' : 'CLOSED';
 
@@ -1887,7 +1956,7 @@
         'PROBLEM', 'PERBAIKAN', 'DURASI'
       ];
       const sampleRow = [
-        'WHEEL', 'MINING - HAULING OB', 'BLP', 'WEEK 1', '12', 'DECEMBER', '2026', 'BLP',
+        'WHEEL DT', 'MINING - HAULING OB', 'BELUMPUR', 'WEEK 1', '12', 'DECEMBER', '2026', 'BELUMPUR',
         'CMT 106', 'HT81313', '4520', '128400', 'P1', 'Tyre cut & rim fitting', 'Replace tyre & rim',
         '05-Dec-26', '08:00:00', '05-Dec-26', '08:15:00', '05-Dec-26', '12:45:00',
         'RFU', 'UNDERCARRIAGE', 'TYRE & FITTING PARTS', 'Tyre cut', 'REPLACE PARTS', '04:30:00'
@@ -2219,6 +2288,8 @@
           btn.className = 'tab-btn select-none px-3 py-1 rounded font-bold bg-amber-50 text-amber-900 border border-amber-400 hover:bg-amber-100 cursor-pointer flex items-center gap-1';
         } else if (btn.id === 'tab-report') {
           btn.className = 'tab-btn select-none px-3 py-1 rounded font-bold bg-emerald-50 text-emerald-900 border border-emerald-400 hover:bg-emerald-100 cursor-pointer flex items-center gap-1';
+        } else if (btn.id === 'tab-daily') {
+          btn.className = 'tab-btn select-none px-3 py-1 rounded font-bold bg-sky-50 text-sky-900 border border-sky-400 hover:bg-sky-100 cursor-pointer flex items-center gap-1';
         } else {
           btn.className = 'tab-btn select-none px-3 py-1 rounded font-semibold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 cursor-pointer';
         }
@@ -2230,6 +2301,8 @@
           activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-extrabold bg-[#F5B800] text-slate-950 border border-amber-500 cursor-pointer flex items-center gap-1 shadow-2xs';
         } else if (tab === 'report') {
           activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-extrabold bg-emerald-600 text-white border border-emerald-700 cursor-pointer flex items-center gap-1 shadow-2xs';
+        } else if (tab === 'daily') {
+          activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-extrabold bg-sky-600 text-white border border-sky-700 cursor-pointer flex items-center gap-1 shadow-2xs';
         } else {
           activeBtn.className = 'tab-btn select-none px-3 py-1 rounded font-semibold bg-[#F5B800] text-slate-950 border border-amber-500 cursor-pointer';
         }
@@ -2240,6 +2313,7 @@
       const secSub = document.getElementById('section-subcomponent');
       const secMeeting = document.getElementById('section-meeting');
       const secReport = document.getElementById('section-report');
+      const secDaily = document.getElementById('section-daily');
 
       if (tab === 'all') {
         secOverview.classList.remove('hidden');
@@ -2247,20 +2321,193 @@
         secSub.classList.remove('hidden');
         secMeeting.classList.add('hidden');
         secReport.classList.add('hidden');
+        secDaily.classList.add('hidden');
       } else {
         secOverview.classList.toggle('hidden', tab !== 'overview');
         secComp.classList.toggle('hidden', tab !== 'component');
         secSub.classList.toggle('hidden', tab !== 'subcomponent');
         secMeeting.classList.toggle('hidden', tab !== 'meeting');
         secReport.classList.toggle('hidden', tab !== 'report');
+        secDaily.classList.toggle('hidden', tab !== 'daily');
       }
 
       if (tab === 'meeting') renderMeetingView();
       if (tab === 'report') syncReportFromCutoff(false);
+      if (tab === 'daily') renderDailyDeptReview();
     }
 
     function openDataModal() { document.getElementById('data-modal').classList.remove('hidden'); }
     function closeDataModal() { document.getElementById('data-modal').classList.add('hidden'); }
+
+    // =========================================================================
+    // TAB 7: REVIEW DAILY DEPT PLANT (WITHOUT SCHEDULE COLUMN)
+    // =========================================================================
+    function initDailyReviewDateFromData() {
+      const validDates = state.records
+        .map(r => r.DateISO)
+        .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+        .sort();
+      const inputEl = document.getElementById('daily-review-date');
+      if (!inputEl) return;
+      if (validDates.length > 0) {
+        inputEl.value = validDates[validDates.length - 1];
+      } else if (!inputEl.value) {
+        inputEl.value = '2026-12-10';
+      }
+    }
+
+    function jumpDailyToLatestDate() {
+      initDailyReviewDateFromData();
+      renderDailyDeptReview();
+    }
+
+    function mapDailySectionBucket(rawSec) {
+      const s = cleanAndStandardizeLabel(rawSec);
+      if (!s) return 'SUPPORT';
+      if (s.includes('A2B') || s.includes('DOZ') || s.includes('EXC') || s.includes('LOAD') || s.includes('TRACK')) return 'A2B';
+      if (s.includes('TYRE') || s.includes('TIRE') || s.includes('BAN')) return 'TYRE';
+      if (s.includes('VITA')) return 'VITA';
+      if (s.includes('SUPP') || s.includes('GEN') || s.includes('FAC')) return 'SUPPORT';
+      if (s.includes('WHEEL') || s.includes('DT') || s.includes('HAUL') || s.includes('HD')) return 'WHEEL DT';
+      return s;
+    }
+
+    function renderDailyDeptReview() {
+      const inputEl = document.getElementById('daily-review-date');
+      const theadEl = document.getElementById('daily-dept-thead');
+      const tbodyEl = document.getElementById('daily-dept-tbody');
+      const subEl = document.getElementById('daily-review-subtitle');
+      if (!inputEl || !theadEl || !tbodyEl) return;
+
+      const selectedDate = (inputEl.value || '').trim();
+      const validRecords = state.records.filter(r => isValidComponentValue(r.Component));
+
+      let dayRecords = selectedDate
+        ? validRecords.filter(r => r.DateISO === selectedDate)
+        : validRecords;
+
+      if (dayRecords.length === 0 && selectedDate) {
+        const prefixYM = selectedDate.slice(0, 7);
+        dayRecords = validRecords.filter(r => (r.DateISO || '').startsWith(prefixYM));
+        if (subEl) {
+          subEl.textContent = `Tanggal ${selectedDate} tidak punya log persis — menampilkan acuan bulan ${prefixYM}`;
+        }
+      } else if (subEl) {
+        subEl.textContent = `Tanggal Data: ${selectedDate || 'Semua Tanggal'} • Total ${dayRecords.length} log breakdown valid`;
+      }
+
+      const detectedPits = Array.from(new Set(
+        dayRecords.map(r => cleanAndStandardizeLabel(r.Pit)).filter(p => p && !INVALID_FILTER_VALUES.includes(p))
+      ));
+      const pits = ['BELUMPUR', 'SENTUK'];
+      detectedPits.forEach(p => {
+        if (!pits.includes(p)) pits.push(p);
+      });
+
+      const baseSections = ['A2B', 'WHEEL DT', 'TYRE', 'SUPPORT', 'VITA'];
+      const extraSections = Array.from(new Set(
+        dayRecords.map(r => mapDailySectionBucket(r.Section)).filter(sec => !baseSections.includes(sec))
+      ));
+      const sections = [...baseSections, ...extraSections];
+
+      const totalFreqAllPits = pits.reduce((sum, pit) => {
+        return sum + dayRecords
+          .filter(r => cleanAndStandardizeLabel(r.Pit) === pit)
+          .reduce((acc, r) => acc + (r.Frequency_Case || 1), 0);
+      }, 0);
+
+      theadEl.innerHTML = `
+        <tr class="bg-slate-200 text-slate-950 font-extrabold text-center">
+          <th rowspan="2" class="w-10">NO</th>
+          <th rowspan="2" class="w-24">SECTION</th>
+          ${pits.map(pit => `<th colspan="4" class="bg-teal-900 text-white tracking-wider">${pit}</th>`).join('')}
+        </tr>
+        <tr class="bg-slate-100 text-slate-900 font-bold text-center text-[10px]">
+          ${pits.map(() => `
+            <th class="w-16">UNSCHEDULE</th>
+            <th class="w-16">RATIO BS<br>(BY FREQ)</th>
+            <th class="w-16">RATIO BUS<br>(BY FREQ)</th>
+            <th class="min-w-[260px]">REMARKS</th>
+          `).join('')}
+        </tr>
+      `;
+
+      tbodyEl.innerHTML = sections.map((sec, idx) => {
+        const pitCellsHtml = pits.map(pit => {
+          const cellRecs = dayRecords.filter(r =>
+            cleanAndStandardizeLabel(r.Pit) === pit && mapDailySectionBucket(r.Section) === sec
+          );
+
+          const unschedCount = Math.round(cellRecs.reduce((s, r) => s + (r.Frequency_Case || 1), 0));
+          const bsPctText = totalFreqAllPits > 0
+            ? `${((unschedCount / totalFreqAllPits) * 100).toFixed(0)}%`
+            : '0%';
+          const busPctText = unschedCount > 0 ? '100%' : '0%';
+
+          const itemStats = {};
+          cellRecs.forEach(r => {
+            const label = cleanAndStandardizeLabel(r.SubComponent || r.Component) || 'GENERAL';
+            if (!itemStats[label]) itemStats[label] = { name: label, qty: 0, dur: 0 };
+            itemStats[label].qty += (r.Frequency_Case || 1);
+            itemStats[label].dur += (r.Duration_Hour || 0);
+          });
+
+          const allItems = Object.values(itemStats);
+          const topQty = [...allItems].sort((a, b) => b.qty - a.qty || b.dur - a.dur).slice(0, 3);
+          const topDur = [...allItems].sort((a, b) => b.dur - a.dur || b.qty - a.qty).slice(0, 3);
+
+          const fmtTopList = (arr) => arr.length === 0
+            ? `<div class="text-slate-400 italic">-</div>`
+            : arr.map(it => `<div>${Math.round(it.qty)} x _ ${it.name} _ Durasi = ${formatHoursToDayHourMinute(it.dur)}</div>`).join('');
+
+          const unitListHtml = cellRecs.length === 0
+            ? `<div class="text-slate-400 italic">-</div>`
+            : cellRecs.slice(0, 4).map(r => {
+                const uCode = r.CodeNumber || '-';
+                const uModel = r.Model || '-';
+                const uSub = r.SubComponent || r.Component || '-';
+                const uProb = r.Problem && r.Problem !== '-' ? r.Problem : (r.DetailJob || '-');
+                return `<div>${uCode} &nbsp; ${uModel} &nbsp; ${uSub} &nbsp; ${uProb}</div>`;
+              }).join('');
+
+          const remarkKey = `${selectedDate || 'ALL'}||${sec}||${pit}`;
+          const savedRemark = state.dailyRemarks[remarkKey] || '';
+
+          return `
+            <td class="text-center font-extrabold text-slate-900">${unschedCount}</td>
+            <td class="text-center font-bold text-slate-800">${bsPctText}</td>
+            <td class="text-center font-bold text-slate-800">${busPctText}</td>
+            <td class="p-0">
+              <div class="grid grid-cols-12 border-b border-slate-300">
+                <div class="col-span-2 bg-slate-50 px-1.5 py-1 font-bold text-[10px] text-slate-700 border-r border-slate-300">TOP QTY</div>
+                <div class="col-span-10 px-1.5 py-1 text-[10px] leading-snug text-slate-800">${fmtTopList(topQty)}</div>
+              </div>
+              <div class="grid grid-cols-12 border-b border-slate-300">
+                <div class="col-span-2 bg-slate-50 px-1.5 py-1 font-bold text-[10px] text-slate-700 border-r border-slate-300">TOP DURASI</div>
+                <div class="col-span-10 px-1.5 py-1 text-[10px] leading-snug text-slate-800">${fmtTopList(topDur)}</div>
+              </div>
+              <div class="grid grid-cols-12">
+                <div class="col-span-2 bg-slate-50 px-1.5 py-1 font-bold text-[10px] text-slate-700 border-r border-slate-300">BY UNIT</div>
+                <div class="col-span-7 px-1.5 py-1 text-[10px] leading-snug text-slate-800 border-r border-slate-300">${unitListHtml}</div>
+                <div class="col-span-3 p-1 bg-amber-50/40">
+                  <textarea rows="2" placeholder="Remarks..."
+                            oninput="state.dailyRemarks['${escapeHtmlAttr(remarkKey)}'] = this.value"
+                            class="w-full h-full text-[10px] bg-transparent text-slate-900 outline-none resize-none">${savedRemark}</textarea>
+                </div>
+              </div>
+            </td>
+          `;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="text-center font-extrabold text-slate-700">${idx + 1}</td>
+            <td class="text-center font-extrabold text-slate-900 bg-slate-50">${sec}</td>
+            ${pitCellsHtml}
+          </tr>
+        `;
+      }).join('');
+    }
 
     // =========================================================================
     // BAHAN MEETING VIEW (TAB 5)
@@ -3548,6 +3795,7 @@
 
       if (state.activeTab === 'meeting') renderMeetingView();
       if (state.activeTab === 'report') syncReportFromCutoff(false);
+      if (state.activeTab === 'daily') renderDailyDeptReview();
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -3557,6 +3805,7 @@
       loadSyncSettings();
       setupAutoRefreshTimer();
       initMeetingControlsFromData();
+      initDailyReviewDateFromData();
       updateDashboard();
       if (state.sheetSync.autoOnLoad) {
         syncFromGoogleSheet(false);
