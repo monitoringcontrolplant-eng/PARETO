@@ -27,11 +27,11 @@
     }
 
     body {
-      background-color: var(--bg-page);
-      color: var(--text-main);
+      background-or: var(--bg-page);
+      or: var(--text-main);
       font-family: 'Barlow Condensed', 'Inter', sans-serif;
       overflow-x: hidden;
-      transition: background-color 0.22s ease, color 0.22s ease;
+      transition: background-or 0.22s ease, or 0.22s ease;
     }
 
     .font-ui {
@@ -40,14 +40,14 @@
 
     .panel-card {
       background: #FFFFFF;
-      color: #0F172A;
+      or: #0F172A;
       border: 1px solid #CBD5E1;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
     }
 
     .gold-header-bar {
       background: linear-gradient(180deg, #FFD000 0%, #E5A800 100%);
-      color: #090909;
+      or: #090909;
     }
 
     .bar-blue-v {
@@ -81,14 +81,14 @@
       filter: brightness(0.97);
     }
     .slicer-active {
-      background-color: #0F172A !important;
-      color: #FACC15 !important;
+      background-or: #0F172A !important;
+      or: #FACC15 !important;
       font-weight: 800;
       box-shadow: 0 0 0 1px #0F172A;
     }
     .slicer-inactive {
-      background-color: #E2E8F0;
-      color: #1E293B;
+      background-or: #E2E8F0;
+      or: #1E293B;
       border: 1px solid #CBD5E1;
       font-weight: 700;
     }
@@ -120,7 +120,7 @@
 
     .slide-preview-card {
       background: #FFFFFF;
-      color: #0F172A;
+      or: #0F172A;
       border: 1.5px solid #CBD5E1;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     }
@@ -132,10 +132,9 @@
       vertical-align: top;
     }
 
-    /* ==================== OPTIONAL DARK MODE OVERRIDE (WHEN TOGGLED) ==================== */
     body.dark-mode {
-      background-color: #070707 !important;
-      color: #F3F4F6 !important;
+      background-or: #070707 !important;
+      or: #F3F4F6 !important;
     }
     body.dark-mode .panel-card,
     body.dark-mode .slide-preview-card {
@@ -155,7 +154,6 @@
       box-shadow: inset 0 0 0 1px #000 !important;
     }
 
-    /* PRINT / PDF STYLES */
     @media print {
       @page {
         size: A4 landscape;
@@ -378,7 +376,7 @@
           <div class="grid grid-cols-2 gap-1.5">
             <div class="bg-white border border-slate-300 rounded shadow-2xs flex flex-col overflow-hidden">
               <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
-                <span>PIT <span class="opacity-75 font-semibold">(COL H)</span></span>
+                <span>PIT <span class="opacity-75 font-semibold"></span></span>
                 <button onclick="clearPitFilter()" title="Reset PIT (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
               <div id="pit-slicer-list" class="p-1.5 flex flex-col gap-1 bg-slate-50 max-h-[105px] overflow-y-auto"></div>
@@ -386,7 +384,7 @@
 
             <div class="bg-white border border-slate-300 rounded shadow-2xs flex flex-col overflow-hidden">
               <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
-                <span>SECTION <span class="opacity-75 font-semibold">(COL A)</span></span>
+                <span>SECTION <span class="opacity-75 font-semibold"></span></span>
                 <button onclick="clearSectionFilter()" title="Reset SECTION (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
               </div>
               <div id="section-slicer-list" class="p-1.5 flex flex-col gap-1 bg-slate-50 max-h-[105px] overflow-y-auto"></div>
@@ -396,7 +394,7 @@
           <!-- WEEK SLICER -->
           <div class="bg-white border border-slate-300 rounded shadow-2xs flex flex-col overflow-hidden">
             <div class="gold-header-bar px-2 py-1 flex items-center justify-between text-[11px] font-extrabold tracking-wide">
-              <span>WEEK <span class="opacity-75 font-semibold">(COL D)</span></span>
+              <span>WEEK <span class="opacity-75 font-semibold"></span></span>
               <button onclick="clearWeekFilter()" title="Reset WEEK (ALL)" class="hover:bg-black/15 px-1 rounded text-[10px] cursor-pointer">ALL</button>
             </div>
             <div id="week-slicer-list" class="p-1.5 grid grid-cols-3 gap-1 bg-slate-50"></div>
@@ -489,7 +487,6 @@
 
           <div id="weekly-chart-container" class="flex-1 flex flex-col justify-center my-2 min-h-[240px]"></div>
 
-          <!-- MINI ROOT CAUSE & STATUS BAR -->
           <div id="overview-cause-strip" class="pt-2 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-1.5 font-ui text-[10px]"></div>
         </div>
 
@@ -591,10 +588,8 @@
       </div>
     </section>
 
-    <!-- ==================== VIEW 5: BAHAN MEETING (CUT-OFF, REPEAT BD & HIGH PARETO UNIT) ==================== -->
+    <!-- ==================== VIEW 5: BAHAN MEETING ==================== -->
     <section id="section-meeting" class="hidden space-y-3">
-
-      <!-- EXECUTIVE CUT-OFF CONTROL BAR -->
       <div class="panel-card rounded border-2 border-amber-400 overflow-hidden">
         <div class="gold-header-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
@@ -611,14 +606,12 @@
         </div>
 
         <div class="p-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-end font-ui text-xs bg-slate-50">
-          <!-- Start Date -->
           <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">DARI TANGGAL (START)</label>
             <input type="date" id="meeting-start-date" onchange="renderMeetingView()"
                    class="w-full px-2 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none" />
           </div>
 
-          <!-- Cut-Off Date + Quick Buttons -->
           <div class="lg:col-span-3">
             <div class="flex items-center justify-between mb-1">
               <label class="text-[11px] font-bold text-amber-800">SAMPAI CUT-OFF DATE</label>
@@ -637,7 +630,6 @@
                    class="w-full px-2 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none" />
           </div>
 
-          <!-- PIT Filter -->
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">PIT</label>
             <select id="meeting-pit-select" onchange="renderMeetingView()"
@@ -646,7 +638,6 @@
             </select>
           </div>
 
-          <!-- UNIT MODEL Filter (Dropdown Spesifik) -->
           <div class="lg:col-span-2">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">UNIT MODEL</label>
             <select id="meeting-model-select" onchange="renderMeetingView()"
@@ -655,7 +646,6 @@
             </select>
           </div>
 
-          <!-- Cluster Filter -->
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">CLUSTER</label>
             <select id="meeting-cluster-select" onchange="renderMeetingView()"
@@ -664,7 +654,6 @@
             </select>
           </div>
 
-          <!-- Section Filter -->
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">SECTION</label>
             <select id="meeting-section-select" onchange="renderMeetingView()"
@@ -673,7 +662,6 @@
             </select>
           </div>
 
-          <!-- Status Filter -->
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">STATUS</label>
             <select id="meeting-status-select" onchange="renderMeetingView()"
@@ -684,14 +672,12 @@
             </select>
           </div>
 
-          <!-- Search Code Unit / Model -->
           <div class="lg:col-span-1">
             <label class="block text-[11px] font-bold text-amber-800 mb-1">CODE UNIT</label>
             <input type="text" id="meeting-unit-search" oninput="renderMeetingView()" placeholder="HT811..."
                    class="w-full px-2 py-1.5 rounded bg-white border-2 border-amber-500 text-slate-950 font-semibold outline-none" />
           </div>
 
-          <!-- Reset Button -->
           <div class="lg:col-span-1 flex">
             <button onclick="resetMeetingFilters()" title="Reset Filter Meeting"
                     class="w-full py-1.5 px-2 rounded bg-slate-200 hover:bg-slate-300 text-slate-900 border-2 border-amber-500 font-bold transition cursor-pointer">
@@ -701,7 +687,6 @@
         </div>
       </div>
 
-      <!-- EXECUTIVE KPI STRIP (5 CARDS INCLUDING REPEAT BREAKDOWN) -->
       <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div class="panel-card rounded border-l-4 border-l-amber-500 p-3">
           <div class="text-xs font-bold text-slate-500 tracking-wider">TOTAL CASE (S/D CUT-OFF)</div>
@@ -734,7 +719,6 @@
         </div>
       </div>
 
-      <!-- CHARTS ROW -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-3">
         <div class="xl:col-span-5 panel-card rounded p-3 flex flex-col">
           <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
@@ -764,7 +748,6 @@
         </div>
       </div>
 
-      <!-- REPEAT BREAKDOWN WATCHLIST TABLE -->
       <div class="panel-card rounded border border-rose-300 overflow-hidden">
         <div class="bg-gradient-to-r from-rose-700 to-red-700 text-white px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <span class="text-sm sm:text-base font-extrabold tracking-wider">
@@ -793,7 +776,6 @@
         </div>
       </div>
 
-      <!-- EXECUTIVE TABLE -->
       <div class="panel-card rounded overflow-hidden">
         <div class="gold-header-bar px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
           <span class="text-sm sm:text-base font-extrabold tracking-wider">
@@ -827,13 +809,10 @@
           </table>
         </div>
       </div>
-
     </section>
 
-    <!-- ==================== VIEW 6: KELOLA LAPORAN MEETING (PPT / PDF & PROGRAM KERJA) ==================== -->
+    <!-- ==================== VIEW 6: KELOLA LAPORAN MEETING ==================== -->
     <section id="section-report" class="hidden space-y-4">
-
-      <!-- TOP CONTROL BAR (NO-PRINT) -->
       <div class="no-print panel-card rounded border-2 border-emerald-500 overflow-hidden">
         <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white px-3 py-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 text-sm sm:text-base font-extrabold tracking-wider">
@@ -870,7 +849,6 @@
         </div>
       </div>
 
-      <!-- ==================== SLIDE 1: RINGKASAN UTAMA & PARETO CLUSTER / KOMPARTMEN ==================== -->
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
         <div class="border-b-2 border-[#E5A800] pb-2.5 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -885,7 +863,6 @@
           </div>
         </div>
 
-        <!-- 4 KPI BOXES -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="bg-slate-50 border border-slate-200 p-3 rounded">
             <div class="text-[11px] font-bold text-slate-500">TOTAL FREQUENCY BREAKDOWN</div>
@@ -909,7 +886,6 @@
           </div>
         </div>
 
-        <!-- 2 PARETO CHARTS SIDE BY SIDE -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-slate-50 border border-slate-200 rounded p-3">
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900 mb-2">
@@ -926,7 +902,6 @@
           </div>
         </div>
 
-        <!-- EDITABLE HIGHLIGHT NOTES -->
         <div class="bg-amber-50/70 border border-amber-300 rounded p-3 font-ui text-xs">
           <div class="flex items-center justify-between mb-1">
             <span class="font-bold text-amber-900">✍️ HIGHLIGHT / CATATAN PLANT ENGINEER (DAPAT DIREVISI):</span>
@@ -937,7 +912,6 @@
         </div>
       </div>
 
-      <!-- ==================== SLIDE 2: TOP 10 UNIT PARETO TERTINGGI ==================== -->
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-4">
         <div class="border-b-2 border-[#E5A800] pb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -975,7 +949,6 @@
         </div>
       </div>
 
-      <!-- ==================== SLIDE 3: PROGRAM KERJA & ACTION PLAN (EDITABLE) ==================== -->
       <div class="slide-preview-card rounded-lg overflow-hidden p-4 sm:p-5 space-y-3">
         <div class="border-b-2 border-[#E5A800] pb-2 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1016,13 +989,11 @@
           </table>
         </div>
       </div>
-
     </section>
 
     <!-- ==================== VIEW 7: REVIEW DAILY DEPT PLANT (2 PIT: BLP & STK) ==================== -->
     <section id="section-daily" class="hidden space-y-3">
       <div class="slide-preview-card rounded-lg overflow-hidden p-3 sm:p-4 space-y-3">
-        <!-- HEADER BANNER (TANPA KOTAK BSS MERAH) -->
         <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-800 pb-2.5">
           <div class="flex items-center gap-3">
             <div>
@@ -1051,7 +1022,6 @@
           </div>
         </div>
 
-        <!-- DAILY REVIEW MATRIX TABLE (ONLY 2 PITS: BLP & STK) -->
         <div class="overflow-x-auto">
           <table id="daily-dept-table" class="w-full border-collapse font-ui text-[11px] daily-review-table bg-white text-slate-900">
             <thead id="daily-dept-thead"></thead>
@@ -2337,7 +2307,7 @@
     function closeDataModal() { document.getElementById('data-modal').classList.add('hidden'); }
 
     // =========================================================================
-    // TAB 7: REVIEW DAILY DEPT PLANT (2 PIT: BLP & STK + DETAIL PEKERJAAN)
+    // TAB 7: REVIEW DAILY DEPT PLANT (2 PIT: BLP & STK + PRIORITAS REPLACE)
     // =========================================================================
     function initDailyReviewDateFromData() {
       const validDates = state.records
@@ -2377,6 +2347,15 @@
       return s;
     }
 
+    function isReplaceJobText(rawText) {
+      return /\b(REPLACE|REPALCE|REPLCE|GANTI|CHANGE|R&R)\b/i.test(String(rawText || ''));
+    }
+
+    function renderReplaceBadge(rawText) {
+      if (!isReplaceJobText(rawText)) return '';
+      return `<span class="inline-block px-1 py-0.2 rounded bg-rose-600 text-white font-extrabold text-[8.5px] tracking-wide mr-1 align-middle">REPLACE</span>`;
+    }
+
     function formatCompactJobText(rawJob, fallbackSub) {
       const cleaned = String(rawJob || '')
         .replace(/\s+/g, ' ')
@@ -2384,7 +2363,7 @@
       if (!cleaned || cleaned === '-') return fallbackSub || '-';
       const parts = cleaned.split(/\s*-\s+/).map(s => s.trim()).filter(Boolean);
       const joined = parts.length > 3 ? `${parts.slice(0, 3).join(' • ')} ...` : parts.join(' • ');
-      return joined.length > 95 ? `${joined.slice(0, 92).trim()}...` : joined;
+      return joined.length > 130 ? `${joined.slice(0, 127).trim()}...` : joined;
     }
 
     function renderDailyDeptReview() {
@@ -2421,24 +2400,24 @@
       ));
       const sections = [...baseSections, ...extraSections];
 
-      const totalFreqTwoPits = pits.reduce((sum, pit) => {
-        return sum + dayRecords
+      const pitTotalFreq = {};
+      pits.forEach(pit => {
+        pitTotalFreq[pit] = dayRecords
           .filter(r => mapTwoPitBucket(r.Pit) === pit)
           .reduce((acc, r) => acc + (r.Frequency_Case || 1), 0);
-      }, 0);
+      });
 
       theadEl.innerHTML = `
         <tr class="bg-slate-200 text-slate-950 font-extrabold text-center">
           <th rowspan="2" class="w-10">NO</th>
           <th rowspan="2" class="w-24">SECTION</th>
-          ${pits.map(pit => `<th colspan="4" class="bg-teal-900 text-white tracking-wider">${pit}</th>`).join('')}
+          ${pits.map(pit => `<th colspan="3" class="bg-teal-900 text-white tracking-wider">${pit}</th>`).join('')}
         </tr>
         <tr class="bg-slate-100 text-slate-900 font-bold text-center text-[10px]">
           ${pits.map(() => `
             <th class="w-16">UNSCHEDULE</th>
-            <th class="w-16">RATIO BS<br>(BY FREQ)</th>
-            <th class="w-16">RATIO BUS<br>(BY FREQ)</th>
-            <th class="min-w-[400px]">REMARKS (PARETO SUB-KOMPARTMEN &amp; DETAIL PEKERJAAN)</th>
+            <th class="w-20">RATIO BUS<br>(BY FREQ)</th>
+            <th class="min-w-[420px]">REMARKS (PARETO SUB-KOMPARTMEN &amp; DETAIL PEKERJAAN)</th>
           `).join('')}
         </tr>
       `;
@@ -2450,10 +2429,10 @@
           );
 
           const unschedCount = Math.round(cellRecs.reduce((s, r) => s + (r.Frequency_Case || 1), 0));
-          const bsPctText = totalFreqTwoPits > 0
-            ? `${((unschedCount / totalFreqTwoPits) * 100).toFixed(0)}%`
-            : '0%';
-          const busPctText = unschedCount > 0 ? '100%' : '0%';
+          const totalPit = pitTotalFreq[pit] || 0;
+          const busPctNum = totalPit > 0 ? (unschedCount / totalPit) * 100 : 0;
+          const busPctText = `${busPctNum.toFixed(0)}%`;
+          const isHighBus = busPctNum >= 25;
 
           const subStats = {};
           cellRecs.forEach(r => {
@@ -2492,11 +2471,40 @@
             }).join('');
 
             const jobLines = arr.map(it => {
-              const topJobEntry = Object.entries(it.jobs).sort((a, b) => b[1] - a[1])[0];
-              const jobSummary = topJobEntry
-                ? `<span class="font-bold text-slate-900">${topJobEntry[1]}x</span> ${topJobEntry[0]}`
-                : it.name;
-              return `<div class="py-0.5 border-b border-dashed border-slate-200 last:border-b-0 flex items-start gap-1"><span class="text-amber-700 font-bold">•</span><span class="flex-1">${jobSummary}</span></div>`;
+              const entries = Object.entries(it.jobs);
+              entries.sort((a, b) => {
+                const aRep = isReplaceJobText(a[0]) ? 1 : 0;
+                const bRep = isReplaceJobText(b[0]) ? 1 : 0;
+                if (aRep !== bRep) return bRep - aRep;
+                return b[1] - a[1];
+              });
+
+              const primaryEntry = entries[0];
+              if (!primaryEntry) {
+                return `<div class="py-0.5 border-b border-dashed border-slate-200 last:border-b-0">${it.name}</div>`;
+              }
+
+              const [primaryJob, primaryCnt] = primaryEntry;
+              const isPrimaryRep = isReplaceJobText(primaryJob);
+              const extraRepEntry = !isPrimaryRep
+                ? entries.find(([jobName]) => isReplaceJobText(jobName))
+                : null;
+
+              const primaryHtml = `
+                <div class="${isPrimaryRep ? 'bg-rose-50/90 -mx-1 px-1 rounded-xs' : ''}">
+                  ${renderReplaceBadge(primaryJob)}<span class="font-bold text-slate-900">${primaryCnt}x</span> ${primaryJob}
+                </div>
+              `;
+
+              const extraRepHtml = extraRepEntry
+                ? `
+                  <div class="mt-0.5 bg-rose-50/90 -mx-1 px-1 rounded-xs text-[9.5px]">
+                    ${renderReplaceBadge(extraRepEntry[0])}<span class="font-bold text-rose-900">${extraRepEntry[1]}x</span> ${extraRepEntry[0]}
+                  </div>
+                `
+                : '';
+
+              return `<div class="py-0.5 border-b border-dashed border-slate-200 last:border-b-0 flex items-start gap-1"><span class="text-amber-700 font-bold">•</span><span class="flex-1">${primaryHtml}${extraRepHtml}</span></div>`;
             }).join('');
 
             return `
@@ -2505,20 +2513,29 @@
             `;
           };
 
-          const unitListHtml = cellRecs.length === 0
+          const sortedUnitRecs = [...cellRecs].sort((a, b) => {
+            const aRep = isReplaceJobText(`${a.DetailJob || ''} ${a.Problem || ''}`) ? 1 : 0;
+            const bRep = isReplaceJobText(`${b.DetailJob || ''} ${b.Problem || ''}`) ? 1 : 0;
+            return bRep - aRep;
+          });
+
+          const unitListHtml = sortedUnitRecs.length === 0
             ? `<div class="text-slate-400 italic py-1">-</div>`
-            : `<div class="space-y-1.5">${cellRecs.slice(0, 4).map(r => {
+            : `<div class="space-y-1.5">${sortedUnitRecs.slice(0, 4).map(r => {
                 const uCode = r.CodeNumber || '-';
                 const uModel = r.Model || '-';
                 const uSub = cleanAndStandardizeLabel(r.SubComponent || r.Component) || '-';
-                const uJob = formatCompactJobText(r.DetailJob && r.DetailJob !== '-' ? r.DetailJob : r.Problem, uSub);
+                const rawJob = r.DetailJob && r.DetailJob !== '-' ? r.DetailJob : r.Problem;
+                const uJob = formatCompactJobText(rawJob, uSub);
+                const hasRep = isReplaceJobText(`${rawJob || ''} ${uSub}`);
                 return `
-                  <div class="p-1.5 rounded bg-slate-50 border border-slate-200 leading-tight">
+                  <div class="p-1.5 rounded ${hasRep ? 'bg-rose-50/80 border border-rose-300' : 'bg-slate-50 border border-slate-200'} leading-tight">
                     <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                       <span class="px-1.5 py-0.2 rounded bg-slate-900 text-[#F5B800] font-extrabold text-[9.5px]">${uCode}</span>
                       <span class="font-extrabold text-slate-900 text-[10px]">${uModel}</span>
                       <span class="text-slate-400">•</span>
                       <span class="font-bold text-amber-800 text-[9.5px]">${uSub}</span>
+                      ${renderReplaceBadge(hasRep ? 'REPLACE' : '')}
                     </div>
                     <div class="text-[10px] text-slate-700 pl-0.5">${uJob}</div>
                   </div>
@@ -2530,8 +2547,7 @@
 
           return `
             <td class="text-center font-extrabold text-slate-900 align-middle">${unschedCount}</td>
-            <td class="text-center font-bold text-slate-800 align-middle">${bsPctText}</td>
-            <td class="text-center font-bold text-slate-800 align-middle">${busPctText}</td>
+            <td class="text-center font-extrabold align-middle ${isHighBus ? 'bg-amber-100 text-amber-950' : 'text-slate-800'}">${busPctText}</td>
             <td class="p-0">
               <div class="grid grid-cols-12 bg-slate-100 border-b border-slate-300 font-bold text-[9px] text-slate-700">
                 <div class="col-span-2 px-1.5 py-1 border-r border-slate-300">KATEGORI</div>
@@ -2568,7 +2584,6 @@
         `;
       }).join('');
     }
-
     // =========================================================================
     // BAHAN MEETING VIEW (TAB 5)
     // =========================================================================
@@ -3257,7 +3272,6 @@
       const ORANGE = 'E87424';
       const BLUE = '3B73D9';
 
-      // -------------------- SLIDE 1 --------------------
       const s1 = pptx.addSlide();
       s1.background = { color: BG_DARK };
       s1.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.85, fill: { color: GOLD } });
@@ -3336,7 +3350,6 @@
       s1.addText('HIGHLIGHT ANALISA:', { x: 0.5, y: 5.78, w: 12.2, h: 0.25, fontSize: 10, bold: true, color: GOLD });
       s1.addText(execNotes, { x: 0.5, y: 6.04, w: 12.2, h: 1.05, fontSize: 10, color: 'F3F4F6', valign: 'top' });
 
-      // -------------------- SLIDE 2 --------------------
       const s2 = pptx.addSlide();
       s2.background = { color: BG_DARK };
       s2.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.78, fill: { color: GOLD } });
@@ -3396,7 +3409,6 @@
         colW: [0.45, 1.65, 0.55, 0.65, 3.03]
       });
 
-      // -------------------- SLIDE 3 --------------------
       const s3 = pptx.addSlide();
       s3.background = { color: BG_DARK };
       s3.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.78, fill: { color: GOLD } });
