@@ -2564,12 +2564,8 @@
               </div>
               <div class="grid grid-cols-12">
                 <div class="col-span-2 bg-slate-50 px-1.5 py-1.5 font-extrabold text-[10px] text-slate-800 border-r border-slate-300 flex items-center">BY UNIT</div>
-                <div class="col-span-7 px-2 py-1.5 border-r border-slate-300">${unitListHtml}</div>
-                <div class="col-span-3 p-1.5 bg-amber-50/40">
-                  <textarea rows="3" placeholder="Catatan meeting..."
-                            oninput="state.dailyRemarks['${escapeHtmlAttr(remarkKey)}'] = this.value"
-                            class="w-full h-full text-[10px] bg-transparent text-slate-900 outline-none resize-none">${savedRemark}</textarea>
-                </div>
+                <div class="col-span-10 px-2 py-1.5">${unitListHtml}</div>
+              </div>
               </div>
             </td>
           `;
